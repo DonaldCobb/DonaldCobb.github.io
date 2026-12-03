@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Фишки водителей такси</title>
+<style>
+
+:root{
+  color-scheme: light;
+  --bg:#f6f5f1;          
+  --surface:#ffffff;     
+  --surface-2:#efede7;   
+  --line:#e3e0d7;        
+  --ink:#16150f;         
+  --ink-2:#3d3b34;       
+  --muted:#5f5c53;       
+  --axis:#8b877c;        
+  --accent:#2a78d6;      
+  --accent-ink:#1d5bb0;  
+  --accent-2:#eb6834;    
+  --accent-2-ink:#b0461b;
+  --neutral-mark:#8e8a80;
+  
+  --good:#1b7a3a;  --good-mark:#24994a; --good-bg:#e6f3e9;
+  --bad:#b4261c;   --bad-mark:#d03b3b;  --bad-bg:#fbe8e5;
+  --warn:#8a5600;  --warn-mark:#c27c00; --warn-bg:#fdf1d8;
+  --radius:16px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#121210; --surface:#1c1b19; --surface-2:#282723; --line:#34322d;
+    --ink:#f3f1eb; --ink-2:#dcd9d0; --muted:#aeaa9f; --axis:#8f8b80;
+    --accent:#3987e5; --accent-ink:#86b6ef; --accent-2:#d95926; --accent-2-ink:#f0a07a;
+    --neutral-mark:#77746b;
+    --good:#6fd08c; --good-mark:#2fb35a; --good-bg:#15291b;
+    --bad:#ff8f85;  --bad-mark:#e66767;  --bad-bg:#3a1714;
+    --warn:#f2bd55; --warn-mark:#d99a1c; --warn-bg:#33270c;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#121210; --surface:#1c1b19; --surface-2:#282723; --line:#34322d;
+  --ink:#f3f1eb; --ink-2:#dcd9d0; --muted:#aeaa9f; --axis:#8f8b80;
+  --accent:#3987e5; --accent-ink:#86b6ef; --accent-2:#d95926; --accent-2-ink:#f0a07a;
+  --neutral-mark:#77746b;
+  --good:#6fd08c; --good-mark:#2fb35a; --good-bg:#15291b;
+  --bad:#ff8f85;  --bad-mark:#e66767;  --bad-bg:#3a1714;
+  --warn:#f2bd55; --warn-mark:#d99a1c; --warn-bg:#33270c;
+}
+
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font);
+  overflow-wrap:break-word;word-break:normal;hyphens:auto;-webkit-font-smoothing:antialiased}
+.page{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+.num,.kpi-v,.sig-num,.bar-v,td.n{font-variant-numeric:tabular-nums}
+p{margin:0}
+a{color:var(--accent-ink)}
+img,svg{max-width:100%}
+
+
+.kicker{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:8px 0 12px}
+h2{font-size:22px;line-height:1.25;font-weight:750;letter-spacing:-.01em;margin:0}
+h3{font-size:16px;line-height:1.35;font-weight:700;margin:0}
+
+.thesis{font-size:18px;line-height:1.4;font-weight:650;color:var(--ink)}
+
+.detail,.caption{font-size:15px;line-height:1.55;font-weight:400;color:var(--muted)}
+.detail+.detail{margin-top:8px}
+.small{font-size:13px;color:var(--muted)}
+
+
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:1;padding:7px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.lede{margin-top:20px;font-size:22px;line-height:1.4;font-weight:700;letter-spacing:-.005em}
+.lede em{font-style:normal;color:var(--accent-ink)}
+
+
+.block{margin-top:44px}
+.block-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;scroll-margin-top:16px}
+.block-head h2{padding-top:7px}
+.block-no{font-size:13px;font-weight:700;line-height:42px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:22px}
+
+.what{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink-2)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card+.card{margin-top:12px}
+.stack>*+*{margin-top:12px}
+
+
+.tldr{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:700px){.tldr{grid-template-columns:repeat(3,1fr)}}
+.sig{border-radius:var(--radius);padding:16px 16px 18px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.sig.good{background:var(--good-bg);border-color:transparent}
+.sig.bad{background:var(--bad-bg);border-color:transparent}
+.sig.warn{background:var(--warn-bg);border-color:transparent}
+.flag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.good .flag,.t-good{color:var(--good)}
+.bad .flag,.t-bad{color:var(--bad)}
+.warn .flag,.t-warn{color:var(--warn)}
+.sig-num{display:block;font-size:38px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:10px 0 8px}
+.good .sig-num{color:var(--good)} .bad .sig-num{color:var(--bad)} .warn .sig-num{color:var(--warn)}
+.sig .thesis{font-size:18px}
+.sig .detail{margin-top:8px;color:var(--ink-2)}
+
+
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.kpi-v{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.kpi-l{margin-top:6px;font-size:13px;line-height:1.4;color:var(--muted)}
+.delta{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;padding:4px 8px;border-radius:999px}
+.delta.up{color:var(--good);background:var(--good-bg)}
+.delta.down{color:var(--bad);background:var(--bad-bg)}
+.delta.flat{color:var(--warn);background:var(--warn-bg)}
+
+
+.fig{margin:16px 0 0}
+
+.fig svg.chart{display:block;width:100%;max-width:420px;height:auto}
+.fig figcaption{margin-top:10px}
+figcaption a.src,.detail a.src{margin-top:0;padding:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;font-size:13px;color:var(--ink-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg text{font-family:var(--font)}
+.ax{fill:var(--muted);font-size:13px}
+.ax-strong{fill:var(--ink);font-size:15px;font-weight:700}
+.lbl-hi{fill:var(--accent-ink);font-size:15px;font-weight:700}  
+.grid{stroke:var(--line);stroke-width:1}
+.base{stroke:var(--axis);stroke-width:1}
+
+
+.hbars{list-style:none;margin:16px 0 0;padding:0}
+.hbars li+li{margin-top:12px}
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;line-height:1.35}
+.bar-name{min-width:0}
+.bar-v{font-weight:700;white-space:nowrap}
+.bar-v small{font-weight:400;color:var(--muted);font-size:13px}
+.track{height:10px;margin-top:6px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.fill{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.fill.good{background:var(--good-mark)} .fill.bad{background:var(--bad-mark)} .fill.warn{background:var(--warn-mark)}
+.fill.n{background:var(--neutral-mark)} .fill.b{background:var(--accent-2)}
+
+
+.donut-row{display:flex;align-items:center;gap:18px;margin-top:14px}
+.donut{flex:0 0 120px;width:120px;height:120px}
+.donut-row .legend{margin:0;flex-direction:column;gap:8px}
+.donut-note{font-size:15px;line-height:1.45;color:var(--ink-2)} .donut-note b{font-size:22px;color:var(--ink)}
+
+
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.side{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;position:relative;overflow:hidden}
+.side::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--accent)}
+.side.b::before{background:var(--accent-2)}
+.side h3{font-size:15px}
+.side dl{margin:10px 0 0}
+.side dt{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.3}
+.side dd{margin:2px 0 0;font-size:22px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.side dd small{font-size:13px;font-weight:400;color:var(--muted)}
+
+
+.quote{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--surface-2)}
+.quote p{font-size:16px;line-height:1.5;color:var(--ink)}
+.quote p::before{content:"«"} .quote p::after{content:"»"}
+.quote footer{margin-top:6px;font-size:13px;color:var(--muted)}
+
+
+.actions{list-style:none;counter-reset:a;margin:0;padding:0}
+.actions li{counter-increment:a;position:relative;padding-left:46px}
+.actions li+li{margin-top:20px}
+.actions li::before{content:counter(a);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;
+  background:var(--ink);color:var(--bg);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+.actions .detail{margin-top:6px}
+
+
+.limits{margin:0;padding-left:18px}
+.limits li{font-size:15px;line-height:1.55;color:var(--muted)}
+.limits li+li{margin-top:6px}
+
+
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+details.more>summary{cursor:pointer;list-style:none;font-size:15px;font-weight:650;color:var(--accent-ink);display:flex;align-items:center;gap:8px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.more[open]>summary::before{transform:rotate(45deg)}
+details.more>*:not(summary){margin-top:12px}
+
+
+.tbl-wrap{max-width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:650;color:var(--muted);font-size:13px}
+td.n,th.n{text-align:right}
+
+
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{display:inline-block;width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+
+.ic-sm{width:18px;height:18px;vertical-align:-4px}
+.ic-box{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:var(--surface-2);color:var(--ink-2)}
+.ic-box .ic{width:28px;height:28px}
+.ic-box.good{background:var(--good-bg);color:var(--good)} .ic-box.bad{background:var(--bad-bg);color:var(--bad)} .ic-box.warn{background:var(--warn-bg);color:var(--warn)}
+.flag .ic{width:20px;height:20px;vertical-align:-5px}
+.kpi-top{display:flex;align-items:center;gap:8px}
+.kpi-top .ic{width:24px;height:24px;color:var(--muted)}
+.kpi a.src{display:flex;width:fit-content}
+a.chip{text-decoration:none}
+a.chip:hover,a.chip:focus-visible{text-decoration:underline}
+h3 .ic{margin-right:4px}
+
+
+a.src{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:4px 0;font-size:13px;font-weight:600;line-height:1.3;color:var(--accent-ink);text-decoration:none}
+a.src:hover,a.src:focus-visible{text-decoration:underline}
+.sig a.src,.kpi a.src{margin-top:8px}
+.quote footer a{color:var(--accent-ink);white-space:nowrap}
+:target,details.more[id]{scroll-margin-top:16px}
+details.more:target>summary{text-decoration:underline}
+.sources{list-style:none;margin:0;padding:0}
+.sources li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.45}
+.sources li:last-child{border-bottom:0}
+.sources li .ic{color:var(--muted);margin-top:1px}
+.sources small{display:block;font-size:13px;color:var(--muted)}
+
+
+.rates{list-style:none;margin:14px 0 0;padding:0}
+.rates li{display:grid;grid-template-columns:minmax(0,1fr) 104px 44px;align-items:center;gap:10px;padding:7px 0}
+.rates li+li{border-top:1px solid var(--line)}
+.rates .r-name{font-size:15px;line-height:1.35}
+.rates .r-name small{display:block;font-size:13px;color:var(--muted)}
+.rates svg{display:block;width:104px;height:auto}
+.rates .r-v{font-size:18px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.st-empty{fill:none;stroke:var(--axis);stroke-width:1.4;stroke-linejoin:round}
+
+
+.map-fig svg{display:block;width:100%;max-width:480px;height:auto}
+.map-bg{fill:var(--surface);stroke:var(--line);stroke-width:1}
+.map-road{stroke:var(--surface-2);stroke-width:8;fill:none;stroke-linecap:round}
+.map-pin a:focus-visible text{text-decoration:underline}
+
+.foot{margin-top:48px;font-size:13px;color:var(--muted)}
+@media (min-width:700px){h1{font-size:32px}.page{padding-top:40px}}
+@media print{body{background:#fff}.card,.kpi,.side,.sig{break-inside:avoid}details.more{display:block}}
+.kicker,.lede,h1,h2,.thesis,.sig-num{hyphens:manual}.nw{white-space:nowrap}.kicker,.flag{letter-spacing:.06em}a.src{min-height:44px}details.more>summary{min-height:44px}.delta{background:var(--surface-2)!important;color:var(--ink-2)!important;display:inline-flex;align-items:center;gap:6px}.delta .ic{width:18px;height:18px}.kpis{margin-top:0}.block-head h2{display:flex;align-items:flex-start;gap:10px;padding-top:0}.block-head h2>span:last-child{padding-top:7px}.side h3 .ic{margin-right:4px}</style>
+<body>
+<main class="page">
+
+<header class="hero">
+  <div class="kicker">Такси · Пермь · сентябрь–декабрь 2026</div>
+  <h1>Такси: фишки водителей</h1>
+  <div class="meta">
+    <span class="chip"><span class="nw">2026-12-03</span></span>
+    <span class="chip">Смены <span class="nw">04–10.12</span></span>
+    <span class="chip" title="Практика: три прохода без повторной проверки">Уровень: практика</span>
+  </div>
+  <p class="lede">В неделю <span class="nw">04–10.12</span> проверяем четыре вещи, остальное ниже.</p>
+</header>
+
+<section class="block" aria-labelledby="h-do" id="today">
+  <div class="block-head"><h2 id="h-do"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-todo"/></svg></span><span>Опыты недели <span class="nw">04–10.12</span>: четыре замера</span></h2></div>
+  <div class="card">
+    <ol class="actions">
+      <li><p class="thesis">Две смены окнами против одной сплошной. <a href="#h-p1" style="font-size:13px;white-space:nowrap">приём 1 →</a></p><p class="detail">Утро 6–10 и вечер 17–21; оборот, часы, км; сравнить рубли в час. Пятница с 19:00 и воскресенье с 12:00 — церковь, смены не ставить (04.12 — пятница).</p></li>
+      <li><p class="thesis">Спросить ХАБ про оклейку, наличные и ОСАГО-день. <a href="#h-p9" style="font-size:13px;white-space:nowrap">приём 9 →</a></p><p class="detail">Оклейка: цена и разрешает ли парк. Лимит наличных. Действует ли +10 за дневное ОСАГО.</p></li>
+      <li><p class="thesis">Только безнал и без слепых предзаказов. <a href="#h-p3" style="font-size:13px;white-space:nowrap">приём 3 →</a></p><p class="detail">Считать, сколько раз цена при подаче оказалась ниже обещанной.</p></li>
+      <li><p class="thesis">«Детский» тариф: купить бустер. <a href="#h-p10" style="font-size:13px;white-space:nowrap">приём 10 →</a></p><p class="detail">Примерно 1–2 тыс. ₽; считать доплаты за неделю против цены бустера.</p></li>
+    </ol>
+  </div>
+</section>
+
+
+<section class="block" aria-labelledby="h-tldr">
+  <div class="block-head"><h2 id="h-tldr"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span><span>Главное за 10 секунд</span></h2></div>
+  <div class="tldr">
+    <article class="sig good">
+      <span class="flag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg> Хорошо</span>
+      <span class="sig-num">3 окна</span>
+      <p class="thesis">Утро, вечер и ночь или раннее утро. Коэффициент гаснет за минуты, поэтому едем туда, где он уже держится.</p>
+      <p class="detail">Три прохода сходятся · собрано <span class="nw">2026-12-03</span></p>
+      <a class="src" href="#d-p1"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> откуда цифра</a>
+    </article>
+    <article class="sig warn">
+      <span class="flag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> Внимание</span>
+      <span class="sig-num">1 ₽</span>
+      <p class="thesis">Оклейка машины: 12 часов с комиссией 1 ₽ за заказ, в Перми с 03.12 до 30.06.2027. Цена и согласие ХАБ неизвестны.</p>
+      <p class="detail">Яндекс Про, Пермь · <span class="nw">2026-12-03</span></p>
+      <a class="src" href="#d-p9"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> откуда цифра</a>
+    </article>
+    <article class="sig warn">
+      <span class="flag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> Внимание</span>
+      <span class="sig-num">480–870 ₽/ч</span>
+      <p class="thesis">Ориентир по источникам. Для 80 тыс. в месяц при 50 ч в неделю нужно ≈ 1 000 ₽/ч оборота — уровень лучшего водителя ХАБ.</p>
+      <p class="detail">YouTube, Telegram, парк ХАБ · собрано <span class="nw">2026-12-03</span></p>
+      <a class="src" href="#d-inc"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> откуда цифра</a>
+    </article>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-inc">
+  <div class="block-head"><h2 id="h-inc"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-money"/></svg></span><span>80 тыс. в месяц требуют ≈ 1 000 ₽/ч оборота — это уровень лучшего водителя ХАБ</span></h2></div>
+  <div class="card">
+    <p class="what">Что называют водители, ₽ в час. У каждой полоски своя база, на одну шкалу они не поставлены</p>
+    <ul class="hbars">
+      <li><div class="bar-top"><span class="bar-name">«Эконом» в регионах<br><small>чистыми, после топлива и износа</small></span><span class="bar-v">480–700</span></div><div class="track"><span class="fill n" style="width:70%"></span></div></li>
+      <li><div class="bar-top"><span class="bar-name">Пермь, своя машина, «Эконом» + «Детский»<br><small>как назвал водитель</small></span><span class="bar-v">700–800</span></div><div class="track"><span class="fill n" style="width:80%"></span></div></li>
+      <li><div class="bar-top"><span class="bar-name">Лучшие водители ХАБ, август–сентябрь<br><small>«на баланс»</small></span><span class="bar-v">769–868</span></div><div class="track"><span class="fill n" style="width:87%"></span></div></li>
+    </ul>
+    <p class="what" style="margin-top:20px">Что нужно для 80 тыс. ₽ в месяц, оборот в час (своя Гранта с износом, комиссия ХАБ 3 %)</p>
+    <ul class="hbars">
+      <li><div class="bar-top"><span class="bar-name">При 50 ч в неделю <span class="t-warn">цель</span></span><span class="bar-v t-warn">≈ 1 000</span></div><div class="track"><span class="fill warn" style="width:71%"></span></div></li>
+      <li><div class="bar-top"><span class="bar-name">При 40 ч в неделю</span><span class="bar-v">≈ 1 150</span></div><div class="track"><span class="fill n" style="width:82%"></span></div></li>
+      <li><div class="bar-top"><span class="bar-name">При 30 ч в неделю</span><span class="bar-v">≈ 1 400</span></div><div class="track"><span class="fill n" style="width:100%"></span></div></li>
+    </ul>
+    <a class="src" href="#d-inc"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> откуда цифры</a>
+    <details class="more" id="d-inc"><summary>Откуда каждая цифра</summary>
+      <p class="detail">«Эконом» в регионах: 3 614 ₽ за 7,5 ч (≈ 480 ₽/ч) и 6 370 ₽ за 11 ч (≈ 580 ₽/ч) у DRIVER, Калининград; часть авторов рекламирует парки.</p>
+      <p class="detail">Пермь: Катал на своей эконом+детский и было 700-800₽/ч, Пермь — <a href="https://t.me/taksi_topchat/352448" target="_blank" rel="noopener">Telegram ↗</a>, <span class="nw">2026-09-23</span>. В аренде «Комфорт+» у того же водителя вышло 570 ₽/ч.</p>
+      <p class="detail">ХАБ, «на баланс», тариф не указан: август — 868 ₽/час (291 613 ₽ за 336 часов) <a href="https://t.me/parkXAB_News/110" target="_blank" rel="noopener">пост ↗</a>, сентябрь — 769 ₽/час <a href="https://t.me/parkXAB_News/119" target="_blank" rel="noopener">пост ↗</a>. Это лучшие водители парка, не среднее.</p>
+      <p class="detail">Расчёт для Перми: для 80 тыс. нужно ≈ 1 000 ₽/ч оборота при 50 ч в неделю (≈ 1 150 при 40 ч, ≈ 1 400 при 30 ч). Лучший водитель ХАБ за сентябрь: 769 ₽/ч «на баланс», около 214 ч в месяц, чистыми с износом ≈ 79 тыс. Вывод: цель 80 тыс. — уровень лучшего водителя парка, а не среднего.</p>
+      <p class="detail">Цифры блогеров брать как ориентир: один автор сам сказал, что его смена — постановка.</p>
+    </details>
+  </div>
+</section>
+<section class="block" aria-labelledby="h-p1">
+  <div class="block-head"><span class="block-no">01</span><h2 id="h-p1"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-time"/></svg></span><span>Работать окнами коэффициента, а не сплошной сменой</span></h2></div>
+  <div class="card">
+    <p class="thesis">Утро, вечер, ночь или раннее утро; в «пустые» часы сходить с линии.</p>
+    <p class="detail" style="margin-top:8px">Коэффициент живёт минуты и гаснет, пока к нему едешь. Без него «Эконом» работает в ноль.</p>
+    <span class="delta up"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg> подтверждено (практики)</span>
+    <details class="more" id="d-p1"><summary>Цитата и ещё 5</summary><p class="what">Приём 1 · в трёх проходах (Telegram, YouTube, форумы) сходится</p><blockquote class="quote"><p>Поэтому единственный способ здесь как-то что-то заработать - это вот улавливать какие-то вот эти вот моменты</p><footer>YouTube, DRIVER (Калининград, «Эконом») · <span class="nw">2026-10-11</span> · <a href="https://youtu.be/g7GjkUzT0dM" target="_blank" rel="noopener">ролик ↗</a></footer></blockquote><p class="detail">Пока за это время ты перемещаешься, коэффициент там гаснет, и ты получаешь заказ, ну, там + 20, +40. — DRIVER, <a href="https://youtu.be/g7GjkUzT0dM" target="_blank" rel="noopener">ролик ↗</a>, <span class="nw">2026-10-11</span>.</p><p class="detail">кэф только утром час и вечером чуть-чуть. В остальное время 0+10+20 Мах. Это Орск — Telegram, <a href="https://t.me/chattaxistov/794177" target="_blank" rel="noopener">чат ↗</a>, <span class="nw">2026-12-01</span>.</p><p class="detail">Центр по будням стал совсем плох. Особенно днем. — форум, <a href="https://forum.taxi/viewtopic.php?f=5&amp;t=4150" target="_blank" rel="noopener">тема ↗</a>, <span class="nw">2026-11-18</span> (Москва).</p><p class="detail">с 7:00 до 9:00 утра 100% куча заказов. — Богатый таксист, <a href="https://youtu.be/rYiaukSAmFo" target="_blank" rel="noopener">ролик ↗</a>, <span class="nw">2026-10-08</span>. Один автор, он рекламирует свой парк.</p><p class="detail">Остальные примеры из Москвы, Петербурга, Казани и Калининграда; своих пермских окон в источниках нет, их замеряем сами.</p></details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-p2">
+  <div class="block-head"><span class="block-no">02</span><h2 id="h-p2"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg></span><span>Снег больше не гарантия пика: в Перми 01.12 спроса не было</span></h2></div>
+  <div class="card">
+    <p class="thesis">В снегопад выходить до 7:00 и держать первые 2 часа; всё остальное время снег не обещает спрос.</p>
+    <p class="detail" style="margin-top:8px">Пермь 06.11: в снегопад «Эконом» стоил 420 ₽ вместо 250–270 ₽ (+55–70 %). Пермь 01.12: снег идёт, а спроса нет.</p>
+    <span class="delta flat"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> расходятся — проверить своим замером</span>
+    <details class="more" id="d-p2"><summary>Цитата и ещё 4</summary><p class="what">Приём 2 · источники спорят · подробнее в разделе «Где источники спорят»</p><blockquote class="quote"><p>Вот такая зима в Перми. Снег идёт, инфо СМИ предупреждает о гололедах и просит воздержаться от поездок. А спроса просто нет, от слова совсем</p><footer>Telegram, чат таксистов, Пермь · <span class="nw">2026-12-01</span> · <a href="https://t.me/chattaxistov/794175" target="_blank" rel="noopener">сообщение ↗</a></footer></blockquote><p class="detail">Сильно большой спрос был с половины восьмого до половины девятого. А к 09:30 начал падать. — водитель, Владивосток, <a href="https://www.newsvl.ru/vlad/2026/11/18/241576/" target="_blank" rel="noopener">newsvl.ru ↗</a>, <span class="nw">2026-11-18</span>. За утро снегопада — 4 500 ₽.</p><p class="detail">Пермь, 06.11, 16:30: бульвар Гагарина, 80А → ТРК «Семья» — 420 ₽ при обычных 250–270; Центральный рынок → аэропорт — 1 320 ₽ при обычных 700–800 <a href="https://v-kurse.ru/article/v-permi-na-fone-moshchnogo-snegopada-vyrosli-ceny-na-taksi" target="_blank" rel="noopener">v-kurse.ru ↗</a>.</p><p class="detail">дождь и праке не гарант уже кэфа. По утрам его не стало — <a href="https://t.me/chattaxistov/792712" target="_blank" rel="noopener">чат ↗</a>, <span class="nw">2026-10-28</span>.</p><p class="detail">Риск: кто шёл на эти риски, чтобы застрять где-то во дворе, сжечь сцепление — FoD, <a href="https://youtu.be/PC9QS-PZcxw" target="_blank" rel="noopener">ролик ↗</a>, <span class="nw">2026-11-29</span>.</p></details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-p3">
+  <div class="block-head"><span class="block-no">03</span><h2 id="h-p3"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-money"/></svg></span><span>Предзаказ — это ориентир: при подаче цену пересчитывают вниз</span></h2></div>
+  <div class="card">
+    <p class="thesis">Слепые предзаказы в «Эконом» не брать; считать, сколько раз цена при подаче оказалась ниже.</p>
+    <p class="detail" style="margin-top:8px">Разница в роликах — 120–200 ₽ на заказ.</p>
+    <span class="delta up"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg> подтверждено</span>
+    <details class="more" id="d-p3"><summary>Цитата и ещё 4</summary><p class="what">Приём 3 · 2 автора на YouTube, 4 водителя в Telegram, ответ поддержки в кадре</p><blockquote class="quote"><p>На момент подачи заказа приложение покажет финальную стоимость поездки, которая будет зависеть от дорожной ситуации.</p><footer>YouTube, «Женёк в такси» (ответ поддержки в кадре, Уфа) · <span class="nw">2026-11-11</span> · <a href="https://youtu.be/KlTNLjmfxHw" target="_blank" rel="noopener">ролик ↗</a></footer></blockquote><p class="detail">Приходит предварительный заказ, он на 120 руб. дешевле. Как такое вообще может быть? — DRIVER, <a href="https://youtu.be/wjaC0BKT16E" target="_blank" rel="noopener">ролик ↗</a>, <span class="nw">2026-11-22</span>.</p><p class="detail">Взял вчера предзаказ за 822₽ а когда его выполнил получился дешевле. И Яндекс ответил что все насчитал правильно — Telegram, <a href="https://t.me/chattaxistov/793225" target="_blank" rel="noopener">чат ↗</a>, <span class="nw">2026-11-08</span>.</p><p class="detail">сума пишется изначально предварительная, а по приезду на точку б пересчитывается, и как всегда не в пользу водителя — <a href="https://t.me/chattaxistov/793399" target="_blank" rel="noopener">чат ↗</a>, <span class="nw">2026-11-11</span>.</p><p class="detail">Исключение: межгород в предзаказах бывает крупным («15к» из Самары в Саратов, одно наблюдение) — отдельно.</p></details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-p4">
+  <div class="block-head"><span class="block-no">04</span><h2 id="h-p4"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg></span><span>Аэропорт и дальние точки без обратного заказа съедают выручку</span></h2></div>
+  <div class="card">
+    <p class="thesis">Не ехать в аэропорт и далеко за город, если нет шанса на заказ обратно.</p>
+    <p class="detail" style="margin-top:8px">По словам автора, 600 ₽ за дальний заказ превращаются примерно в 100 ₽ после бензина и комиссии.</p>
+    <span class="delta up"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg> подтверждено (практики)</span>
+    <details class="more" id="d-p4"><summary>Цитата и ещё 3</summary><p class="what">Приём 4 · 3 автора на YouTube + водитель в Telegram</p><blockquote class="quote"><p>это стопроцентный холостой ход возвращения назад</p><footer>YouTube, DRIVER · <span class="nw">2026-11-11</span> · <a href="https://youtu.be/LljScwFYerc" target="_blank" rel="noopener">ролик ↗</a></footer></blockquote><p class="detail">вчера с аирапорта забрал чувака 9 км 15 минут 250р до комиссии … А таксищек там стояло машин 20 — Telegram, <a href="https://t.me/taxistrussia/562665" target="_blank" rel="noopener">чат ↗</a>, <span class="nw">2026-12-02</span>.</p><p class="detail">Исключение: по детскому тарифу в 90% случаев получаешь заказ и уезжаешь — ПитерПарк, <a href="https://youtu.be/W_OaJ0hA0xk" target="_blank" rel="noopener">ролик ↗</a>, <span class="nw">2026-10-08</span> (Петербург).</p><p class="detail">Правила стоянки у вокзала Пермь II и аэропорта Большое Савино в источниках не разобраны.</p></details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-p5">
+  <div class="block-head"><span class="block-no">05</span><h2 id="h-p5"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-money"/></svg></span><span>Цели (бонус за N поездок) в план не ставить</span></h2></div>
+  <div class="card">
+    <p class="thesis">Считать доплату на заказ до погони за целью: цель тянет в пустые часы и гасит коэффициент.</p>
+    <p class="detail" style="margin-top:8px">В Перми целей нет около трёх недель, так что и считать пока нечего.</p>
+    <span class="delta up"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg> подтверждено</span>
+    <details class="more" id="d-p5"><summary>Цитата и ещё 4</summary><p class="what">Приём 5 · 5 водителей из разных городов (4 против, 1 за) + форум</p><blockquote class="quote"><p>каждый день когда таскаешь цели потеря в деньгах двушка минимум</p><footer>Telegram, чат таксистов, Самара · <span class="nw">2026-11-19</span> · <a href="https://t.me/chattaxistov/793781" target="_blank" rel="noopener">сообщение ↗</a></footer></blockquote><p class="detail">Почему-то когда появляются цели, то Кэфы тоже исчезают, потому что пылесосят все … Я вот эти цели вообще не катаю — <a href="https://t.me/kazan_taxii/83719" target="_blank" rel="noopener">чат Казани ↗</a>, <span class="nw">2026-11-27</span>.</p><p class="detail">За: за каждые 5 добавляешь по 250 ₽ … сделал 10 заявок. 500 ₽. Вот тебе обед — <a href="https://t.me/kazan_taxii/79829" target="_blank" rel="noopener">чат Казани ↗</a>, <span class="nw">2026-10-25</span>.</p><p class="detail">Коллеги скажите у вас по вашим городам тоже убрали персональные цели. Город пермь. нет целей 3 недели — <a href="https://t.me/russia_yandextaxi/8416" target="_blank" rel="noopener">канал ↗</a>, <span class="nw">2026-12-02</span> (одно наблюдение).</p><p class="detail">Пример цели: «+3 200 ₽ скидки на комиссию за 40 поездок» — это 80 ₽ за поездку (Казань, <span class="nw">2026-11-20</span>). Дневные цели водители хвалят больше недельных (комментарии под YouTube, одно наблюдение).</p></details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-p6">
+  <div class="block-head"><span class="block-no">06</span><h2 id="h-p6"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-money"/></svg></span><span>Работать только по безналу: наличные и СБП — главная ловушка ноября</span></h2></div>
+  <div class="card">
+    <p class="thesis">Если пассажир переключил оплату на наличные, вежливо уточнить до старта; у ХАБ спросить лимит на наличные.</p>
+    <p class="detail" style="margin-top:8px">Наличные отключаются у водителей с уровня «Профи» (официально, Пермь, <span class="nw">2026-11-24</span>).</p>
+    <span class="delta up"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg> подтверждено (практики) + официально про «Профи»</span>
+    <details class="more" id="d-p6"><summary>Цитата и ещё 3</summary><p class="what">Приём 6 · 4 источника на форуме за <span class="nw">17–18.11</span> + официальный текст про «Профи»</p><blockquote class="quote"><p>Работаю исключительно по безналу. Что и Вам советую чтобы не вздрагивать</p><footer>форум, водитель · <span class="nw">2026-11-18</span> · <a href="https://forum.taxi/viewtopic.php?f=5&amp;t=4150" target="_blank" rel="noopener">тема ↗</a></footer></blockquote><p class="detail">Уже пошли кидки при оплате СБП… у тебя стоит оплата картой, по СБП списывает в самом конце, на нал тебе переведёт буквально за пару минут до конца поездки — там же, <span class="nw">2026-11-18</span>.</p><p class="detail">Много заказов когда заказ изначально по карте, а потом слетает на наличку. И там 50 на 50 — там же, <span class="nw">2026-11-18</span>.</p><p class="detail">Таблица уровней Перми: <a href="https://pro.yandex.ru/ru-ru/perm/knowledge-base/taxi/privilege-program/loyalty-bonuses" target="_blank" rel="noopener">программа лояльности ↗</a>. Порог «Профи» — 6 500 баллов в месяц; достижим ли он при ~50 часах в неделю, не проверено.</p></details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-p7">
+  <div class="block-head"><span class="block-no">07</span><h2 id="h-p7"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg></span><span>В «Экономе» приоритет почти не влияет на заказы</span></h2></div>
+  <div class="card">
+    <p class="thesis">Держать приоритет выше нуля, но не гнаться за баллами: пропускать дальние подачи можно.</p>
+    <p class="detail" style="margin-top:8px">На нуле доступ к заказам закрывают на 30 минут (справка Яндекс Про, страница Москвы, <span class="nw">2026-11-17</span>).</p>
+    <span class="delta up"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg> подтверждено</span>
+    <details class="more" id="d-p7"><summary>Цитата и ещё 3</summary><p class="what">Приём 7 · 5 водителей форума; официальная граница — ноль</p><blockquote class="quote"><p>Забей. Приоритет практически ни на что не влияет, это одна из морковок Яндекса</p><footer>форум, водитель · <span class="nw">2026-09-24</span> · <a href="https://forum.taxi/viewtopic.php?f=5&amp;t=5559" target="_blank" rel="noopener">тема ↗</a></footer></blockquote><p class="detail">В экономе действительно на приоритет плевать, заказы есть всегда и везде — форум, <a href="https://forum.taxi/viewtopic.php?f=5&amp;t=4150" target="_blank" rel="noopener">тема ↗</a>, <span class="nw">2026-11-13</span>.</p><p class="detail">Против (Комфорт, Москва): максимальный приоритет 68. С таким приоритетом в очереди Шереметьево стою не больше 5 минут — в очереди аэропорта приоритет помогает.</p><p class="detail">Официальная справка про ноль баллов: <a href="https://pro.yandex.ru/ru-ru/moskva/knowledge-base/taxi/app/priority-instead-of-activity-new" target="_blank" rel="noopener">Яндекс Про, Москва ↗</a>. Что и как списывают в Перми, проверить в приложении.</p></details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-p8">
+  <div class="block-head"><span class="block-no">08</span><h2 id="h-p8"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-review"/></svg></span><span>Новый рейтинг с 30.11: отмену объяснять сразу, «Эксперт» может убрать поездку в тот же день</span></h2></div>
+  <div class="card">
+    <p class="thesis">300 оценок вместо 150, отменённые заказы теперь тоже оцениваются; пятёрки с чаевыми или комментарием весят больше всех.</p>
+    <p class="detail" style="margin-top:8px">Нужна версия приложения 13.74+. «Эксперт» и выше может исключать до 4 поездок в месяц, только в день заказа.</p>
+    <span class="delta up"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg> подтверждено</span>
+    <details class="more" id="d-p8"><summary>Цитата и ещё 3</summary><p class="what">Приём 8 · официальный пост и новость + Хабр + 4 водителя</p><blockquote class="quote"><p>С 30 ноября рейтинг будет рассчитываться по-новому: мы будем учитывать вдвое больше оценок … вы сможете исключить поездку из расчета, если не согласны с оценкой</p><footer>Яндекс Про · Водители, официальный канал · <span class="nw">2026-11-27</span> · <a href="https://t.me/driveryandex/1737" target="_blank" rel="noopener">пост ↗</a></footer></blockquote><p class="detail">Официальная новость для Перми: <a href="https://pro.yandex.ru/ru-ru/perm/knowledge-base/taxi/news/newraiting-start" target="_blank" rel="noopener">newraiting-start ↗</a>, <span class="nw">2026-11-30</span>.</p><p class="detail">если ты отменил поездку сразу шуметь в поддержку … пояснять сразу после каждой отмены. Только так — Telegram, <a href="https://t.me/taxistrussia/562598" target="_blank" rel="noopener">чат ↗</a>, <span class="nw">2026-12-02</span> (пересказ ролика).</p><p class="detail">Расхождение: Руслан таксует говорит, что оценка без деталей сильно влияет на рейтинг; ПРО TAXI — что кол без комментария весит меньше. Официальный текст: слабо влияют оценки 1–4 без причины.</p></details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-p9">
+  <div class="block-head"><span class="block-no">09</span><h2 id="h-p9"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-money"/></svg></span><span>Оклейка: 12 часов с комиссией 1 ₽ за заказ — в Перми с 03.12 до 30.06.2027</span></h2></div>
+  <div class="card">
+    <p class="thesis">Единственный денежный приём, который точно действует в Перми. Цена оклейки и согласие ХАБ неизвестны.</p>
+    <p class="detail" style="margin-top:8px">Порядок: оклейка у официальных подрядчиков, фотоконтроль в течение 2 дней, одна поездка, промокод на 12 часов. Не придёт, если фотоконтроль оклейки был в последние 3 месяца.</p>
+    <span class="delta flat"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> наблюдение — первоисточник, цена неизвестна</span>
+    <details class="more" id="d-p9"><summary>Подробности (ещё 2)</summary><p class="what">Приём 9 · первоисточник один, официальная новость</p><p class="detail" style="margin-top:16px">Цитаты нет: официальная новость, текст пересказан. <a href="https://pro.yandex.ru/ru-ru/perm/knowledge-base/taxi/news/sticker-promo" target="_blank" rel="noopener">Яндекс Про, Пермь, <span class="nw">2026-12-03</span> ↗</a></p><p class="detail">Из свода нет данных: цена оклейки в Перми, список подрядчиков, разрешает ли парк ХАБ, снимается ли оклейка.</p><p class="detail">Пикабу, 2026-08: один водитель писал, что брендинг влияет на раздачу заказов. Одно наблюдение.</p></details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-p10">
+  <div class="block-head"><span class="block-no">10</span><h2 id="h-p10"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg></span><span>Детский тариф: +25 ₽ за бустер, +50 ₽ за кресло — больше поездок вечером</span></h2></div>
+  <div class="card">
+    <p class="thesis">Купить бустер (≈ 1–2 тыс. ₽) и считать доплаты за неделю; у ХАБ узнать, как включить тариф.</p>
+    <p class="detail" style="margin-top:8px">Для пассажира «Детский» стоит как «Эконом» (95 ₽ старт). Выигрыш — в числе заказов.</p>
+    <span class="delta up"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg> подтверждено</span>
+    <details class="more" id="d-p10"><summary>Цитата и ещё 3</summary><p class="what">Приём 10 · 2 автора на YouTube + пермский водитель</p><blockquote class="quote"><p>Поэтому с бустером 25 руб. в копилку, с детским креслом 50 руб. в копилочку просто как дополнительный коэффициент.</p><footer>YouTube, Руслан таксует (Ростов, «Эконом») · <span class="nw">2026-12-01</span> · <a href="https://youtu.be/BiMuZhgHwKE" target="_blank" rel="noopener">ролик ↗</a></footer></blockquote><p class="detail">Катал на своей эконом+детский и было 700-800₽/ч, Пермь … Взял в аренду три дня назад к+. 570₽/ч — Telegram, <a href="https://t.me/taksi_topchat/352448" target="_blank" rel="noopener">чат ↗</a>, <span class="nw">2026-09-23</span>.</p><p class="detail">Против: мамаши в основном … там, с детским тарифом твой рейтинг всегда будет лежать в руинах; Я детский вобше выключил — <a href="https://t.me/chattaxistov/793082" target="_blank" rel="noopener">чат ↗</a>, <span class="nw">2026-11-05</span>.</p><p class="detail">Риск: внесён законопроект о региональных фиксированных детских тарифах (<span class="nw">2026-12-01</span>) и предложение обязать все такси возить кресло и бустер <a href="https://t.me/MihMih999/3536" target="_blank" rel="noopener">канал ↗</a>.</p></details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-p11">
+  <div class="block-head"><span class="block-no">11</span><h2 id="h-p11"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg></span><span>Дневное ОСАГО в Яндекс Про даёт +10 приоритета в Перми — только по словам парка</span></h2></div>
+  <div class="card">
+    <p class="thesis">Спросить ХАБ, действует ли +10 в декабре; полис от 110 ₽ в день, автопокупка включается один раз.</p>
+    <p class="detail" style="margin-top:8px">Официальная акция Яндекс Про до 300 ₽ за подневное ОСАГО (23.<span class="nw">11–06.12</span>) персональная и только при стаже от 3 лет — Юлаю, скорее всего, нет.</p>
+    <span class="delta flat"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> слабо обосновано</span>
+    <details class="more" id="d-p11"><summary>Цитата и ещё 2</summary><p class="what">Приём 11 · цифра есть только у парка ХАБ, с официальным текстом не сверено</p><blockquote class="quote"><p>Полис повышает ваш приоритет в заказах. Оформите до выхода на линию — и первый же заказ пойдёт с повышенным приоритетом … +10 — в Новосибирске и Перми … От 110 ₽ … Автопокупка — включите один раз</p><footer>Telegram, канал парка ХАБ · <span class="nw">2026-11-10</span> · <a href="https://t.me/parkXAB_News/132" target="_blank" rel="noopener">пост ↗</a></footer></blockquote><p class="detail">Я на один день выхожу обычно, у меня осаго суточная на автопокупке, не парюсь — <a href="https://t.me/taksi_topchat/356335" target="_blank" rel="noopener">чат ↗</a>, <span class="nw">2026-10-01</span>.</p><p class="detail">Акция: <a href="https://pro.yandex.ru/ru-ru/perm/knowledge-base/taxi/news/osago-bonus" target="_blank" rel="noopener">osago-bonus ↗</a>.</p></details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-p12">
+  <div class="block-head"><span class="block-no">12</span><h2 id="h-p12"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg></span><span>Свой район вместо центра: пермский водитель вышел на 7 354 ₽ чистыми за 9 ч 18 мин</span></h2></div>
+  <div class="card">
+    <p class="thesis">В центре ремонты дорог: 40 минут — 300 ₽. В своём районе заказы короче, но стабильнее.</p>
+    <p class="detail" style="margin-top:8px">Электричество в расчёт не вошло, смена до осеннего спада. Как ориентир годится, как норма — нет.</p>
+    <span class="delta flat"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> наблюдение</span>
+    <details class="more" id="d-p12"><summary>Цитата и ещё 3</summary><p class="what">Приём 12 · одно наблюдение (Пермь, <span class="nw">2026-09-25</span>, электромобиль)</p><blockquote class="quote"><p>Я езжу вот, мой район только.</p><footer>YouTube, «Правый руль, Пермь» · смена <span class="nw">2026-09-25</span> · <a href="https://youtu.be/0LVoI9ZNEjc" target="_blank" rel="noopener">ролик ↗</a></footer></blockquote><p class="detail">Всего я на линии, на машине включённая 9 часов 18 минут. — чистыми 7.354 руб. — Грязными я отдал комиссию 1.600 (грязными ≈ 9 000 ₽).</p><p class="detail">Цены ноября: Еду за 95 руб., женщину везу, и мне приходит 75 руб.; цены вообще какие-то как будто мы в 2010 год вернулись — <a href="https://youtu.be/iJsGQfl2xXc" target="_blank" rel="noopener">ролик ↗</a>, <span class="nw">2026-11-06</span>.</p><p class="detail">Выхожу часов в 14-15, катаю мой район часов до 22 и домой, 7к в день и пробег 120км — комментарий под <a href="https://youtu.be/AzscCIhnOH8" target="_blank" rel="noopener">роликом ↗</a>, город не назван.</p></details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-p13">
+  <div class="block-head"><span class="block-no">13</span><h2 id="h-p13"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg></span><span>Выводить деньги часто и держать запас: заказы октябрьского сбоя оплачены не всем</span></h2></div>
+  <div class="card">
+    <p class="thesis">Не копить остаток на балансе парка и в Яндекс Про.</p>
+    <p class="detail" style="margin-top:8px">Сбой после повреждения дата-центров: задержки выплат с 09.10; в Перми полностью восстановлено 24.10.</p>
+    <span class="delta flat"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> наблюдение</span>
+    <details class="more" id="d-p13"><summary>Цитата и ещё 2</summary><p class="what">Приём 13 · наблюдение (Пикабу, YouTube, отзывы RuStore)</p><blockquote class="quote"><p>Прошло почти два месяца, а у водителей до сих пор есть неоплаченные заказы… причем даже с удержанным налогом СМЗ</p><footer>Пикабу, автор из Петербурга · <span class="nw">2026-12-03</span> · <a href="https://pikabu.ru/story/proshlo_pochti_dva_mesyatsa_kak_vyi_dumaete_yandeks_vyipolnil_obeshchanie_14589060" target="_blank" rel="noopener">пост ↗</a></footer></blockquote><p class="detail">А однажды возможностью просто тупо не вывести деньги. — Лучший таксист, <a href="https://youtu.be/TH71inpy7SQ" target="_blank" rel="noopener">ролик ↗</a>, <span class="nw">2026-11-13</span>.</p><p class="detail">Один голос, резко негативный; для Перми о неоплате данных нет.</p></details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-p14">
+  <div class="block-head"><span class="block-no">14</span><h2 id="h-p14"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-money"/></svg></span><span>Гранта: откладывать 1 000 ₽ в день на ремонт</span></h2></div>
+  <div class="card">
+    <p class="thesis">Водитель вложил 200+ тыс. ₽ за 100 тыс. км, то есть около 2 ₽ на километр.</p>
+    <p class="detail" style="margin-top:8px">Ещё одно сообщение там же: «на гранту … 40к за снять поставить движок + запчасти».</p>
+    <span class="delta flat"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> наблюдение</span>
+    <details class="more" id="d-p14"><summary>Цитата и ещё 2</summary><p class="what">Приём 14 · одно наблюдение, Telegram</p><blockquote class="quote"><p>в свою гранту за год работы вложил наверное 200+ поменял все кроме движка … пробег 100к был за год … нет бы по 1к в день откладывать на ремонт</p><footer>Telegram, чат профсоюза таксистов · <span class="nw">2026-12-02</span> · <a href="https://t.me/taksiprof/195861" target="_blank" rel="noopener">сообщение ↗</a></footer></blockquote><p class="detail">Образец ежедневного учёта (км, часы, заказы, грязными, топливо, мойка, чистыми): <a href="https://t.me/taxiforsoul/2709" target="_blank" rel="noopener">канал «Таксую для души» ↗</a> — образец формы, не цифр для Юлая.</p><p class="detail">Цены на топливо в Перми на 30.11: метан 23,50, пропан 41,00–43,70, АИ-92 68–74 ₽; после атаки 23.11 бензина нет на части АЗС <a href="https://59.ru/text/gorod/2026/12/01/76799755/" target="_blank" rel="noopener">59.ru ↗</a>.</p></details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-p15">
+  <div class="block-head"><span class="block-no">15</span><h2 id="h-p15"><span class="ic-box bad"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg></span><span>Самозанятому с добровольными взносами положена преференция от платформы — как делает Яндекс, не найдено</span></h2></div>
+  <div class="card">
+    <p class="thesis">С 01.10.2026 платформа обязана давать преференции не меньше 2,9 % дохода за прошлый месяц.</p>
+    <p class="detail" style="margin-top:8px">Форму выбирает платформа. Спросить в Яндекс Про или у ХАБ, есть ли это у них и сколько стоит взнос.</p>
+    <span class="delta down"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> не проверено</span>
+    <details class="more" id="d-p15"><summary>Подробности (ещё 1)</summary><p class="what">Приём 15 · закон, не Яндекс; не проверено</p><p class="detail" style="margin-top:16px">Цитаты нет: пересказ закона по двум публикациям. <a href="https://www.kommersant.ru/doc/8670389" target="_blank" rel="noopener">Коммерсант ↗</a> · <a href="https://www.klerk.ru/user/1963286/693662/" target="_blank" rel="noopener">Клерк ↗</a></p><p class="detail">Из свода нет данных: как Яндекс исполняет это правило. По Клерку, 2,9 % покрывают взнос на больничный при доходе от 46 345 ₽ в месяц (не проверено).</p></details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-tips">
+  <div class="block-head"><span class="block-no">16</span><h2 id="h-tips"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg></span><span>Чаевые: писать «мечту», а не просьбу, и держать пятёрки с комментарием</span></h2></div>
+  <div class="card">
+    <p class="thesis">«Моя мечта» — свой текст, который пассажир видит в поездке и может поддержать чаевыми.</p>
+    <p class="detail" style="margin-top:8px">У ХАБ просить деньги или чаевые в тексте нельзя. Не прошёл модерацию — новая попытка только через 14 дней, значит нужен один выверенный текст.</p>
+    <details class="more" id="d-tips"><summary>Цитаты и ещё 5</summary><p class="what">Что работает по факту; сколько это даёт в рублях — цифр нет ни в одном источнике</p><blockquote class="quote"><p>Просьбы о деньгах или чаевых размещать нельзя … Если текст не пройдет модерацию, новую мечту можно будет добавить только через 14 дней</p><footer>Telegram, канал парка ХАБ · <span class="nw">2026-09-29</span> · <a href="https://t.me/parkXAB_News/116" target="_blank" rel="noopener">пост ↗</a></footer></blockquote><blockquote class="quote"><p>Теперь можно написать свою! … пассажиры увидят её во время поездки и смогут поддержать вас чаевыми</p><footer>Яндекс Про · Водители, официальный канал · <span class="nw">2026-09-11</span> · <a href="https://t.me/driveryandex/1718" target="_blank" rel="noopener">пост ↗</a></footer></blockquote>
+      <p class="detail">Пятёрка с чаевыми или комментарием весит в новом рейтинге больше всего (официально, Пермь, <span class="nw">2026-11-30</span>): <a href="https://pro.yandex.ru/ru-ru/perm/knowledge-base/taxi/news/newraiting-start" target="_blank" rel="noopener">новость ↗</a>. Чаевые теперь работают и на рейтинг, а рейтинг на заказы.</p>
+      <p class="detail">Просто включил МР в Мытищах и с пассами коротко обсуждал в пути темы города… По 10 оценок в день и все 5 — форум, <a href="https://forum.taxi/viewtopic.php?f=5&amp;t=4623" target="_blank" rel="noopener">тема ↗</a>, <span class="nw">2026-11-26</span>.</p>
+      <p class="detail">По словам водителей (форумы, колонка на drom.ru): короткий разговор о городе, чистый салон и коврики (осенью грязь — первая причина недовольства), помощь с багажом. Источников два плюс официальный пост; рублей нет.</p>
+      <p class="detail">Не брать: серая договорённость с пассажиром «за 50 ₽ чай, ты ему налом» — это накрутка рейтинга, риск блокировки.</p>
+      <p class="detail">Замер на неделю: вкладка «Рейтинг → История» — сколько пятёрок с чаевыми или комментарием; сумма чаевых за смену до и после «мечты».</p>
+    </details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-dispute">
+  <div class="block-head"><h2 id="h-dispute"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg></span><span>Источники спорят про снег, цели и «сходить с линии»</span></h2></div>
+  <div class="card">
+    <p class="what">Где одно и то же говорят по-разному; проверяем своим замером</p>
+    <div class="pair">
+      <div class="side"><h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg> Снег = пик</h3><dl><dt>За</dt><dd><small>Пермь 06.11: «Эконом» +55–70 %; Владивосток: пик 7:30–8:30, 4 500 ₽ за утро</small></dd></dl></div>
+      <div class="side b"><h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg> Снег ≠ пик</h3><dl><dt>Против</dt><dd><small>Пермь 01.12: снег идёт, спроса нет; «дождь и праке не гарант уже кэфа»</small></dd></dl></div>
+    </div>
+    <div class="pair">
+      <div class="side"><h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg> Цели нужны</h3><dl><dt>За (1 водитель)</dt><dd><small>+250 ₽ за каждые 5 поездок, «вот тебе обед»; дневные цели лучше недельных</small></dd></dl></div>
+      <div class="side b"><h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg> Цели вредят</h3><dl><dt>Против (4 водителя)</dt><dd><small>Пропадает коэффициент, «потеря в деньгах двушка минимум» в день; в Перми целей нет 3 недели</small></dd></dl></div>
+    </div>
+    <details class="more" id="d-dispute"><summary>Третий спор и как разрешить</summary>
+      <p class="detail">Сходить с линии после получения заказа или держать цепочку. DRIVER: «И да, заказ получили, сразу сходим с линии. Это база, это аксиома.» — <a href="https://youtu.be/LljScwFYerc" target="_blank" rel="noopener">ролик ↗</a>. Богатый таксист: «старайтесь находиться на линии и брать заказы по цепочке» — <a href="https://youtu.be/rYiaukSAmFo" target="_blank" rel="noopener">ролик ↗</a>.</p>
+      <p class="detail">Как разрешить: две смены окнами против одной сплошной и два дня «беру всё» против двух дней «фильтр» (см. ниже); сравнить рубли в час.</p>
+    </details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-follow">
+  <div class="block-head"><h2 id="h-follow"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg></span><span>За кем следить: десять живых источников, пермских мало</span></h2></div>
+  <div class="card">
+    <p class="what">Живых пермских чатов водителей в Telegram нет: четыре «пермских» чата — спам и вербовка, в них не заходить</p>
+    <ul class="sources">
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://t.me/parkXAB_News" target="_blank" rel="noopener">Парк ХАБ · News ↗</a><small>свой парк, Пермь: приоритет за ОСАГО, топ водителей, резина, правила парка</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://t.me/driveryandex" target="_blank" rel="noopener">Яндекс Про · Водители ↗</a><small>официальные правила: рейтинг, сбои, «Моя мечта»</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://pro.yandex.ru/ru-ru/perm/knowledge-base/taxi/news" target="_blank" rel="noopener">Новости Яндекс Про, Пермь ↗</a><small>официальная лента для Перми: оклейка, рейтинг, ОСАГО</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://youtu.be/iJsGQfl2xXc" target="_blank" rel="noopener">Правый руль, Пермь (ролик) ↗</a><small>единственный свежий пермский канал: цены, смены, свой район</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://t.me/russia_yandextaxi" target="_blank" rel="noopener">Подслушано Яндекс Такси ↗</a><small>анонимки водителей, там нашлось «Пермь — нет целей 3 недели»</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://t.me/chattaxistov" target="_blank" rel="noopener">Чат Таксистов ↗</a><small>самый практичный общий чат: цели, кэфы, предзаказы; бывают сообщения из Перми</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://t.me/kazan_taxii" target="_blank" rel="noopener">Таксисты Казани ↗</a><small>город-аналог Перми: цифры в час, цели, режимы</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://t.me/evil_taxi" target="_blank" rel="noopener">Беспощадный таксист ↗</a><small>коротко и точно про рейтинг и суды за отмены</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://t.me/ytpartnersnews" target="_blank" rel="noopener">Яндекс Про для бизнеса ↗</a><small>что меняется у парков: ОСАГО, «Гараж» с 07.12</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://forum.taxi/viewtopic.php?f=5&amp;t=4150" target="_blank" rel="noopener">forum.taxi, главная тема ↗</a><small>живые приёмы, выручка, лужи, оплата; в основном Москва и Петербург</small></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-gl">
+  <div class="block-head"><h2 id="h-gl"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-review"/></svg></span><span>Словарик водителя: пять слов из отчёта</span></h2></div>
+  <div class="card">
+    <details class="more" id="d-gl" style="margin-top:0;border-top:0;padding-top:0"><summary>Открыть словарик</summary>
+      <p class="detail"><b>Кэф</b> — коэффициент: множитель к цене в зоне высокого спроса, виден на карте цветом (фиолетовая зона).</p>
+      <p class="detail"><b>Лужи</b> — зоны повышенного коэффициента на карте; геобонус.</p>
+      <p class="detail"><b>Цели</b> — бонус за N поездок за период: скидка на комиссию или деньги.</p>
+      <p class="detail"><b>Приоритет</b> — баллы водителя; на нуле доступ к заказам закрывают на 30 минут.</p>
+      <p class="detail"><b>Предзаказ</b> — заказ на будущее время; цена в нём ориентировочная.</p>
+    </details>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-unv">
+  <div class="block-head"><h2 id="h-unv"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg></span><span>Не проверено: официальные тексты, оклейка и Пермь</span></h2></div>
+  <ul class="limits">
+    <li>VK не прочитан: без входа не открывается.</li>
+    <li>Официальные тексты про новые правила рейтинга и приоритета, пропажу «Домой», «−4 в Гибком» — со слов водителей и роликов.</li>
+    <li>Цена оклейки в Перми, лимит «Мой район», «+10 за ОСАГО».</li>
+    <li>Пермских голосов мало: большая часть приёмов из Москвы, Петербурга и Казани. Цифры выручки оттуда к Перми не переносить.</li>
+    <li>Сколько чаевые дают в рублях: из свода нет данных.</li>
+    <li>X почти пуст: два полезных поста из пяти запросов, на решение они не повлияли.</li>
+  </ul>
+</section>
+
+<section class="block" aria-labelledby="h-src" id="src">
+  <div class="block-head"><h2 id="h-src"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg></span><span>Источники и метод: три прохода, без второй проверки</span></h2></div>
+  <div class="card">
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-v">59</div><div class="kpi-l">каналов и чатов: 37 в Telegram, 22 на YouTube</div></div>
+    <div class="kpi"><div class="kpi-v">32</div><div class="kpi-l">ролика с полными субтитрами, 20.<span class="nw">09–02.12</span></div></div>
+    <div class="kpi"><div class="kpi-v">50</div><div class="kpi-l">страниц форумов, Пикабу и официальных новостей</div></div>
+    <div class="kpi"><div class="kpi-v">459</div><div class="kpi-l">цитат: 92 из Telegram и 367 из YouTube</div></div>
+  </div>
+
+
+
+    <ul class="sources" style="margin-top:16px">
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div>Telegram: 37 каналов и чатов, 22 живых<small>выгрузка последних постов и сообщений, только чтение, 29 поисков, 92 цитаты. Ссылки вида t.me/канал/номер открываются в Telegram.</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div>YouTube: 22 канала, 32 ролика, 467 комментариев под шестью<small>10 поисковых запросов; текст роликов — автоматические субтитры YouTube, поэтому в цитатах есть ошибки распознавания; все 367 цитат сверены с субтитрами дословно.</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div>Форумы, Пикабу, официальные новости: 50 страниц<small>27 поисков: <a href="https://forum.taxi/viewtopic.php?f=5&amp;t=4150" target="_blank" rel="noopener">forum.taxi ↗</a>, Пикабу, drom.ru, новости Яндекс Про, 59.ru и другие; X — 5 запросов.</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-time"/></svg><div>Дата сбора: <span class="nw">2026-12-03</span><small>правила Яндекса и цены меняются; сверять в приложении.</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg><div>Как считали<small>«Источников» — число разных людей и каналов, пересказы одного поста склеены. Один голос — «наблюдение». Вывод в карточках — наш, отделён от цитат.</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg><div>Ограничения<small>уровень «практика»: отдельный проверяющий цитат и независимый критик не запускались; около половины роликов рекламируют парки; имён авторов в отчёте нет.</small></div></li>
+    </ul>
+  </div>
+</section>
+
+<p class="foot">Собрано <span class="nw">2026-12-03</span></p>
+</main>
+<svg class="sprite" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5"/><path d="M12 17.4v.1"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8 5.7-5.8"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
+  <symbol id="i-review" viewBox="0 0 24 24"><path d="M4 5h16v11H9.5L4 20z"/><path d="M8 9h8M8 12.5h5"/></symbol>
+  <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2.2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M16 14.1c2.3.1 3.9 1.6 4.5 4.4"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
+  <symbol id="i-source" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/></symbol>
+  <symbol id="i-todo" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.3 1.3L7.3 4.8M3.5 12l1.3 1.3 2.5-2.5M3.5 18l1.3 1.3 2.5-2.5"/></symbol>
+</svg>
+<script>
+(function(){
+  function open(h){ if(!h||h.length<2) return; var t=document.getElementById(decodeURIComponent(h.slice(1))); if(!t) return;
+    for(var d=t.closest('details'); d; d=d.parentElement&&d.parentElement.closest('details')) d.open=true; }
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href^="#"]'); if(a) open(a.getAttribute('href')); });
+  window.addEventListener('hashchange',function(){ open(location.hash); }); open(location.hash);
+})();
+</script>
+</body>
+</html>
