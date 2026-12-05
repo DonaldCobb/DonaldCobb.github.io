@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Аналоги «Даров»</title>
+<style>
+/* ===== Токены. Меняйте цвета только здесь. ===== */
+:root{
+  color-scheme: light;
+  --bg:#f6f5f1;          /* фон страницы */
+  --surface:#ffffff;     /* карточки */
+  --surface-2:#efede7;   /* подложки, дорожки баров */
+  --line:#e3e0d7;        /* волосяные линии */
+  --ink:#16150f;         /* главный текст */
+  --ink-2:#3d3b34;       /* тезисы второго ряда */
+  --muted:#5f5c53;       /* подробности, подписи */
+  --axis:#8b877c;        /* оси, сетка-подписи (крупный/графический) */
+  --accent:#2a78d6;      /* акцент 1: марки графиков, серия А */
+  --accent-ink:#1d5bb0;  /* акцент 1 для текста */
+  --accent-2:#eb6834;    /* акцент 2: серия Б */
+  --accent-2-ink:#b0461b;
+  --neutral-mark:#8e8a80;/* обычные столбики, «остальное» (≥ 3:1 к карточке) */
+  /* сигналы: только когда цвет ЗНАЧИТ хорошо / плохо / внимание; всегда со значком и словом */
+  --good:#1b7a3a;  --good-mark:#24994a; --good-bg:#e6f3e9;
+  --bad:#b4261c;   --bad-mark:#d03b3b;  --bad-bg:#fbe8e5;
+  --warn:#8a5600;  --warn-mark:#c27c00; --warn-bg:#fdf1d8;
+  --radius:16px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#121210; --surface:#1c1b19; --surface-2:#282723; --line:#34322d;
+    --ink:#f3f1eb; --ink-2:#dcd9d0; --muted:#aeaa9f; --axis:#8f8b80;
+    --accent:#3987e5; --accent-ink:#86b6ef; --accent-2:#d95926; --accent-2-ink:#f0a07a;
+    --neutral-mark:#77746b;
+    --good:#6fd08c; --good-mark:#2fb35a; --good-bg:#15291b;
+    --bad:#ff8f85;  --bad-mark:#e66767;  --bad-bg:#3a1714;
+    --warn:#f2bd55; --warn-mark:#d99a1c; --warn-bg:#33270c;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#121210; --surface:#1c1b19; --surface-2:#282723; --line:#34322d;
+  --ink:#f3f1eb; --ink-2:#dcd9d0; --muted:#aeaa9f; --axis:#8f8b80;
+  --accent:#3987e5; --accent-ink:#86b6ef; --accent-2:#d95926; --accent-2-ink:#f0a07a;
+  --neutral-mark:#77746b;
+  --good:#6fd08c; --good-mark:#2fb35a; --good-bg:#15291b;
+  --bad:#ff8f85;  --bad-mark:#e66767;  --bad-bg:#3a1714;
+  --warn:#f2bd55; --warn-mark:#d99a1c; --warn-bg:#33270c;
+}
+
+/* ===== Основа ===== */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font);
+  overflow-wrap:break-word;word-break:normal;hyphens:auto;-webkit-font-smoothing:antialiased}
+.page{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+.num,.kpi-v,.sig-num,.bar-v,td.n{font-variant-numeric:tabular-nums}
+p{margin:0}
+a{color:var(--accent-ink)}
+img,svg{max-width:100%}
+
+/* Уровень 1 — заголовки */
+.kicker{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:8px 0 12px}
+h2{font-size:22px;line-height:1.25;font-weight:750;letter-spacing:-.01em;margin:0}
+h3{font-size:16px;line-height:1.35;font-weight:700;margin:0}
+/* Уровень 2 — тезис */
+.thesis{font-size:18px;line-height:1.4;font-weight:650;color:var(--ink)}
+/* Уровень 3 — подробности */
+.detail,.caption{font-size:14.5px;line-height:1.55;font-weight:400;color:var(--muted)}
+.detail+.detail{margin-top:8px}
+.small{font-size:13px;color:var(--muted)}
+
+/* Шапка */
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:1;padding:7px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.lede{margin-top:20px;font-size:20px;line-height:1.4;font-weight:700;letter-spacing:-.005em}
+.lede em{font-style:normal;color:var(--accent-ink)}
+
+/* Блоки */
+.block{margin-top:44px}
+.block-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;scroll-margin-top:16px}
+.block-head h2{padding-top:7px}
+.block-no{font-size:13px;font-weight:700;line-height:42px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:22px}
+/* h2 раздела — ВЫВОД (по одним h2 отчёт понятен); .what под ним — что измерено, единицы, период */
+.what{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink-2)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card+.card{margin-top:12px}
+.stack>*+*{margin-top:12px}
+
+/* «Главное за 10 секунд» — карточки-выводы с сигналом */
+.tldr{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:700px){.tldr{grid-template-columns:repeat(3,1fr)}}
+.sig{border-radius:var(--radius);padding:16px 16px 18px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.sig.good{background:var(--good-bg);border-color:transparent}
+.sig.bad{background:var(--bad-bg);border-color:transparent}
+.sig.warn{background:var(--warn-bg);border-color:transparent}
+.flag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.good .flag,.t-good{color:var(--good)}
+.bad .flag,.t-bad{color:var(--bad)}
+.warn .flag,.t-warn{color:var(--warn)}
+.sig-num{display:block;font-size:38px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:10px 0 8px}
+.good .sig-num{color:var(--good)} .bad .sig-num{color:var(--bad)} .warn .sig-num{color:var(--warn)}
+.sig .thesis{font-size:17px}
+.sig .detail{margin-top:8px;color:var(--ink-2)}
+
+/* KPI-ряд */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.kpi-v{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.kpi-l{margin-top:6px;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.delta{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;padding:4px 8px;border-radius:999px}
+.delta.up{color:var(--good);background:var(--good-bg)}
+.delta.down{color:var(--bad);background:var(--bad-bg)}
+.delta.flat{color:var(--warn);background:var(--warn-bg)}
+
+/* Графики */
+.fig{margin:16px 0 0}
+/* Графики рисуем в viewBox шириной 320 — это ширина карточки на телефоне 390 px: 1 единица ≈ 1 px,
+   .ax 13 → на экране ≈ 13 px (не мельче 12). На десктопе график не шире 420 px, чтобы подписи не раздувались. */
+.fig svg.chart{display:block;width:100%;max-width:420px;height:auto}
+.fig figcaption{margin-top:10px}
+figcaption a.src,.detail a.src{margin-top:0;padding:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;font-size:13px;color:var(--ink-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg text{font-family:var(--font)}
+.ax{fill:var(--muted);font-size:13px}
+.ax-strong{fill:var(--ink);font-size:14px;font-weight:700}
+.lbl-hi{fill:var(--accent-ink);font-size:14px;font-weight:700}  /* подпись выделенной серии прямо у линии */
+.grid{stroke:var(--line);stroke-width:1}
+.base{stroke:var(--axis);stroke-width:1}
+
+/* Горизонтальные бары (HTML — текст остаётся крупным на любом экране) */
+.hbars{list-style:none;margin:16px 0 0;padding:0}
+.hbars li+li{margin-top:12px}
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;line-height:1.35}
+.bar-name{min-width:0}
+.bar-v{font-weight:700;white-space:nowrap}
+.bar-v small{font-weight:400;color:var(--muted);font-size:13px}
+.track{height:10px;margin-top:6px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.fill{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.fill.good{background:var(--good-mark)} .fill.bad{background:var(--bad-mark)} .fill.warn{background:var(--warn-mark)}
+.fill.n{background:var(--neutral-mark)} .fill.b{background:var(--accent-2)}
+
+/* Кольцо доли */
+.donut-row{display:flex;align-items:center;gap:18px;margin-top:14px}
+.donut{flex:0 0 120px;width:120px;height:120px}
+.donut-row .legend{margin:0;flex-direction:column;gap:8px}
+.donut-note{font-size:15px;line-height:1.45;color:var(--ink-2)} .donut-note b{font-size:20px;color:var(--ink)}
+
+/* Сравнение рядом */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.side{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;position:relative;overflow:hidden}
+.side::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--accent)}
+.side.b::before{background:var(--accent-2)}
+.side h3{font-size:15px}
+.side dl{margin:10px 0 0}
+.side dt{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.3}
+.side dd{margin:2px 0 0;font-size:20px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.side dd small{font-size:13px;font-weight:400;color:var(--muted)}
+
+/* Цитата-основание */
+.quote{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--surface-2)}
+.quote p{font-size:16px;line-height:1.5;color:var(--ink)}
+.quote p::before{content:"«"} .quote p::after{content:"»"}
+.quote footer{margin-top:6px;font-size:13px;color:var(--muted)}
+
+/* Что делать */
+.actions{list-style:none;counter-reset:a;margin:0;padding:0}
+.actions li{counter-increment:a;position:relative;padding-left:46px}
+.actions li+li{margin-top:20px}
+.actions li::before{content:counter(a);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;
+  background:var(--ink);color:var(--bg);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+.actions .detail{margin-top:6px}
+
+/* Ограничения */
+.limits{margin:0;padding-left:18px}
+.limits li{font-size:14.5px;line-height:1.55;color:var(--muted)}
+.limits li+li{margin-top:6px}
+
+/* Свёртка подробностей */
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+details.more>summary{cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--accent-ink);display:flex;align-items:center;gap:8px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.more[open]>summary::before{transform:rotate(45deg)}
+details.more>*:not(summary){margin-top:12px}
+
+/* Таблицы в подробностях */
+.tbl-wrap{max-width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:650;color:var(--muted);font-size:13px}
+td.n,th.n{text-align:right}
+
+/* ===== Иконки: один набор (контур 1,75 на сетке 24, цвет — currentColor), набор в <svg class="sprite"> в начале body.
+   Иконка — навигация для сканирования: у раздела, ключевой цифры, сигнала, ссылки. Не украшение: без иконки смысл тот же. ===== */
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{display:inline-block;width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+/* Размеры — визуальный якорь (Юлай msg 4234): у заголовка раздела 28 px, у ключевой цифры 24 px, в строках ≥ 18 px */
+.ic-sm{width:18px;height:18px;vertical-align:-4px}
+.ic-box{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:var(--surface-2);color:var(--ink-2)}
+.ic-box .ic{width:28px;height:28px}
+.ic-box.good{background:var(--good-bg);color:var(--good)} .ic-box.bad{background:var(--bad-bg);color:var(--bad)} .ic-box.warn{background:var(--warn-bg);color:var(--warn)}
+.flag .ic{width:20px;height:20px;vertical-align:-5px}
+.kpi-top{display:flex;align-items:center;gap:8px}
+.kpi-top .ic{width:24px;height:24px;color:var(--muted)}
+.kpi a.src{display:flex;width:fit-content}
+a.chip{text-decoration:none}
+a.chip:hover,a.chip:focus-visible{text-decoration:underline}
+h3 .ic{margin-right:4px}
+
+/* ===== Ссылки на доказательства: у каждой цифры и вывода — путь к данным ===== */
+a.src{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:4px 0;font-size:13px;font-weight:600;line-height:1.3;color:var(--accent-ink);text-decoration:none}
+a.src:hover,a.src:focus-visible{text-decoration:underline}
+.sig a.src,.kpi a.src{margin-top:8px}
+.quote footer a{color:var(--accent-ink);white-space:nowrap}
+:target,details.more[id]{scroll-margin-top:16px}
+details.more:target>summary{text-decoration:underline}
+.sources{list-style:none;margin:0;padding:0}
+.sources li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.45}
+.sources li:last-child{border-bottom:0}
+.sources li .ic{color:var(--muted);margin-top:1px}
+.sources small{display:block;font-size:13px;color:var(--muted)}
+
+/* Шкала звёзд: заливка — clipPath по доле из 5 */
+.rates{list-style:none;margin:14px 0 0;padding:0}
+.rates li{display:grid;grid-template-columns:minmax(0,1fr) 104px 44px;align-items:center;gap:10px;padding:7px 0}
+.rates li+li{border-top:1px solid var(--line)}
+.rates .r-name{font-size:14.5px;line-height:1.35}
+.rates .r-name small{display:block;font-size:12.5px;color:var(--muted)}
+.rates svg{display:block;width:104px;height:auto}
+.rates .r-v{font-size:18px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.st-empty{fill:none;stroke:var(--axis);stroke-width:1.4;stroke-linejoin:round}
+
+/* Схема мест (без масштаба): точки — ссылки на карточки */
+.map-fig svg{display:block;width:100%;max-width:480px;height:auto}
+.map-bg{fill:var(--surface);stroke:var(--line);stroke-width:1}
+.map-road{stroke:var(--surface-2);stroke-width:8;fill:none;stroke-linecap:round}
+.map-pin a:focus-visible text{text-decoration:underline}
+
+.foot{margin-top:48px;font-size:13px;color:var(--muted)}
+@media (min-width:700px){h1{font-size:32px}.page{padding-top:40px}}
+@media print{body{background:#fff}.card,.kpi,.side,.sig{break-inside:avoid}details.more{display:block}}
+
+/* --- отчёт 379 --- */
+.block-head h2{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.block-head h2 span:last-child{padding-top:7px;min-width:0}
+.card{overflow-wrap:anywhere}
+.hero{margin-bottom:0}
+.tbl-wrap{border:1px solid var(--line);border-radius:12px;padding:4px 10px}
+.tbl-wrap table{min-width:720px}
+.tbl-wrap.wide table{min-width:860px}
+.tbl-wrap td.g{font-weight:750;color:var(--ink-2);background:var(--surface-2);padding:6px 8px}
+.plain{margin:8px 0 0;padding-left:18px}
+.plain li{font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+.plain li+li{margin-top:6px}
+.note{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--warn-bg);color:var(--ink);font-size:14.5px;line-height:1.5}
+.note b{color:var(--warn)}
+.rule{display:grid;gap:10px}
+.rule .row{border-radius:14px;padding:14px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.rule .row.y{border-left:5px solid var(--good-mark)}
+.rule .row.n{border-left:5px solid var(--bad-mark)}
+.rule .row.l{border-left:5px solid var(--warn-mark)}
+.rule .row b.lab{display:block;font-size:13px;letter-spacing:.03em;text-transform:uppercase;margin-bottom:4px}
+.rule .y b.lab{color:var(--good)} .rule .n b.lab{color:var(--bad)} .rule .l b.lab{color:var(--warn)}
+.rule p{font-size:15px;line-height:1.5}
+.steps{margin:8px 0 0;padding-left:20px}
+.steps li{font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+.steps li+li{margin-top:8px}
+.qlist{list-style:none;margin:0;padding:0}
+.qlist li+li{margin-top:12px}
+.qlist .quote{margin-top:0}
+.qgrp{margin:18px 0 8px;font-size:15px;font-weight:700}
+.stack-sm>*+*{margin-top:10px}
+.pair .side h3{font-size:16px}
+.pair .side p{margin-top:8px;font-size:14px;line-height:1.45;color:var(--ink-2)}
+.pair .side .tag{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+@media (max-width:480px){.pair{grid-template-columns:1fr}}
+.donut-note small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+
+.lede,.thesis,h1,.sig-num{hyphens:manual}
+
+</style>
+</head>
+<body>
+<svg class="sprite" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5"/><path d="M12 17.4v.1"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8 5.7-5.8"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
+  <symbol id="i-review" viewBox="0 0 24 24"><path d="M4 5h16v11H9.5L4 20z"/><path d="M8 9h8M8 12.5h5"/></symbol>
+  <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2.2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M16 14.1c2.3.1 3.9 1.6 4.5 4.4"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
+  <symbol id="i-source" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/></symbol>
+  <symbol id="i-todo" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.3 1.3L7.3 4.8M3.5 12l1.3 1.3 2.5-2.5M3.5 18l1.3 1.3 2.5-2.5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></symbol>
+</svg>
+<main class="page">
+<header class="hero">
+  <div class="kicker">Исследование 379 · приложение «Дары»</div>
+  <h1>Аналоги «Даров»: такого продукта мы пока не нашли</h1>
+  <div class="meta"><span class="chip" title="Дата сбора данных">2026-12-05</span><span class="chip" title="Сколько поисков сделали четыре исследователя">92 поиска</span><span class="chip">≈ 80 продуктов</span><span class="chip" title="Уровень доверия: часть цифр — только слова компаний, отсутствие доказать нельзя">доверие среднее: не всё проверено</span></div>
+  <p class="lede">Продукта «профессия + 7 даров Рим 12 + ИИ-беседа» нет ни у кого из ≈ 80 найденных, но это <em>«не нашли»</em>, а не «ниша свободна и спрос есть»: сначала проверь живыми разговорами и ценой.</p>
+</header>
+<section class="block summary" aria-labelledby="h-tldr">
+  <div class="block-head"><h2 id="h-tldr"><span class="ic-box "><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span><span>Главное за 10 секунд</span></h2></div>
+  <div class="tldr">
+    <article class="sig warn"><span class="flag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> Не нашли</span><span class="sig-num">0 из ≈ 80</span><p class="thesis">Ближе всех Ediphai и Sofia AI — у каждого по половине</p><p class="detail">Профессии, 7 даров и ИИ-беседы вместе нет ни у кого. Instagram, VK изнутри и Стартап Радар не смотрели.</p><p class="detail small">Где взяли: сторы, сайты, Telegram, Reddit · 92 поиска · 2026-12-05</p><a class="src" href="#h-niche"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> пустые ниши</a></article>
+    <article class="sig warn"><span class="flag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> Внимание</span><span class="sig-num">4 900 ₽</span><p class="thesis">Sofia AI — сильнейший русский аналог, но платит консультант, а не клиент</p><p class="detail">Подписка 4 900 ₽ в месяц на «профессию в коробке»; веры и даров нет. Цифры роста — слова основателя.</p><p class="detail small">Где взяли: канал основателя, бот, сайт · 2026-12-05</p><a class="src" href="#h-sofia"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> разбор Sofia AI</a></article>
+    <article class="sig good"><span class="flag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg> Взять</span><span class="sig-num">4 приёма</span><p class="thesis">Что взять у аналогов: результат бесплатно и без регистрации · цена до первого вопроса · отчёт-страница с чатом · живой наставник платной надстройкой</p><p class="detail small">Где взяли: отзывы и тарифы 30 аналогов · 2026-12-05</p><a class="src" href="#h-money"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> механики денег</a></article>
+  </div>
+</section>
+<section class="block" aria-labelledby="h-do" id="do">
+  <div class="block-head"><h2 id="h-do"><span class="ic-box "><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-todo"/></svg></span><span>Что делать: сначала разговоры с ценой, потом приложение</span></h2></div>
+  <div class="card">
+    <ol class="actions">
+      <li><p class="thesis">Провести разговоры по плану 377 и показать предложение с ценой — до сборки.</p><p class="detail">Добавить два вопроса: «какие тесты проходили и за что платили» и «нужны ли дары рядом с профессией». Показывать базовое предложение и вариант с дарами отдельно, ответы не смешивать.</p></li>
+      <li><p class="thesis">Выбрать: строить своё приложение — после разговоров с ценой, или сначала ручной платный пилот без приложения.</p><p class="detail">Рекомендация свода — первое, но условно: механику берём у лучших аналогов. Вариант «рынок закрыт, не строим» отпадает. Решение до 2026-12-09.</p></li>
+      <li><p class="thesis">Выбрать модули v1 по каталогу тестов 378 — до 09.12.</p><p class="detail">Отличие v1 одной фразой — «где твой дар служит людям — в работе и в общине».</p></li>
+      <li><p class="thesis">Дописать Стартап Радар, когда Mac в сети.</p><p class="detail">Радар может поменять вывод «ниша пуста»; Instagram и VK изнутри тоже не смотрели.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="block" aria-labelledby="h-niche" id="niche">
+  <div class="block-head"><span class="block-no">01</span><h2 id="h-niche"><span class="ic-box "><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg></span><span>Ниша «профессия + 7 даров + ИИ-беседа» пуста — в том, что мы просмотрели</span></h2></div>
+  <div class="card stack">
+    <p class="what">≈ 80 продуктов на английском, русском и китайском; сторы, Reddit, Telegram, сайты, 2026-12-05</p>
+    <p class="thesis">Частично это есть у двоих: DiscipleIQ (поле «Vocation» без беседы) и myPLACE («для выбора карьеры», только по выдаче).</p>
+    <div class="pair">
+      <div class="side"><h3>Ediphai · США</h3><p>Дары и ИИ-коуч текстом и голосом. Без профессии, только по-английски, 20 «даров служения», а не 7 по Рим 12.</p><span class="tag">$9.99 в месяц</span></div>
+      <div class="side b"><h3>Sofia AI · Россия</h3><p>Профессия через интервью с ИИ и тесты, отчёт 60–80 экранов. Без веры и даров; продаётся как профессия для консультантов.</p><span class="tag">4 900–9 900 ₽ в месяц</span></div>
+    </div>
+    <blockquote class="quote"><p>This app has helped me to confirm my giftings from God so that I can be confident in serving the body of Christ.</p><footer>Ediphai, App Store · 03.12.2025 · <a href="https://apps.apple.com/us/app/ediphai/id6755570010" target="_blank" rel="noopener">страница ↗</a></footer></blockquote>
+    <div class="note"><b>Оговорка.</b> Отсутствие доказать нельзя. Годно до ~2027-03: рынок ИИ быстрый, Ediphai за год прошёл версии 1.0 → 3.0.</div>
+    <details class="more" id="d-niche"><summary>Что может изменить ответ</summary>
+      <ul class="plain">
+        <li>Стартап Радар, Instagram или VK изнутри покажут русский продукт «дары + профессия + ИИ» — тогда вариант (б): ищем отличие или партнёрство.</li>
+        <li>Ediphai выйдет на русский или добавит профессию; Sofia добавит «духовный» слой — отличие сузится до 7 даров Рим 12, цены и церковного канала. У аудитории Sofia пересечение есть: в отзывах «Всевышний», «Пути Господни».</li>
+        <li>Разговоры покажут, что люди за слой даров платить не будут, а церкви за карту даров группы — будут: деньги сначала с церквей, людям бесплатно.</li>
+        <li>Люди вне церкви на «Дары» не идут — v1 сужается до верующих, профессия остаётся внутри.</li>
+      </ul>
+    </details>
+    <a class="src" href="#d-niche"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> что изменит ответ</a>
+  </div>
+</section>
+<section class="block" aria-labelledby="h-tbl" id="tbl">
+  <div class="block-head"><span class="block-no">02</span><h2 id="h-tbl"><span class="ic-box "><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg></span><span>30 лучших аналогов: у каждого закрыта только половина задачи</span></h2></div>
+  <div class="card stack">
+    <p class="what">Из ≈ 80 продуктов. Четыре группы: вера и дары (10), русская профориентация (6), популярные в мире (8), ИИ-стартапы (6). Оценки сторов сняты 2026-12-05.</p>
+    <details class="more" id="d-tbl"><summary>Открыть таблицу 30 аналогов (листается вбок)</summary>
+      <div class="tbl-wrap wide"><table><thead><tr><th class="n">№</th><th>Продукт</th><th>Что даёт</th><th>Профессия</th><th>Дары и вера</th><th>Цена</th><th>Масштаб (если не сказано иное — слова компании)</th></tr></thead><tbody><tr><td class="g" colspan="7">Вера и дары</td></tr><tr><td class="n">1</td><td><b><a href="https://apps.apple.com/us/app/ediphai/id6755570010" target="_blank" rel="noopener">Ediphai ↗</a></b><br><span class="small">США · EN</span></td><td>Коуч-беседа текстом и голосом + 20 даров служения</td><td>нет</td><td>да (20 даров, не 7 Рим 12)</td><td>10 сообщений в день бесплатно; $9.99 в месяц</td><td>10 оценок в App Store; запуск 26.11.2025</td></tr><tr><td class="n">2</td><td><b><a href="https://spiritualgiftsplus.com" target="_blank" rel="noopener">Spiritual Gifts Plus ↗</a></b><br><span class="small">США · EN</span></td><td>26 даров + DISC, ИИ-отчёт и подбор служения; для церквей</td><td>нет</td><td>да</td><td>людям бесплатно; церкви $49.99–99.99 в месяц</td><td>«тысячи церквей» — слова компании</td></tr><tr><td class="n">3</td><td><b>SpiritualGiftsTest.com</b><br><span class="small">США · EN</span></td><td>105 утверждений; в платном — личность</td><td>нет (подбор служений)</td><td>да</td><td>тест бесплатно; профиль $20; кабинет церкви</td><td>«15 000+ церквей и 4 млн человек» — слова компании, по выдаче</td></tr><tr><td class="n">4</td><td><b><a href="https://spiritualgifts.ai" target="_blank" rel="noopener">SpiritualGifts.AI ↗</a></b><br><span class="small">США · EN</span></td><td>40 вопросов → архетип из 90+ сочетаний, ИИ-разбор</td><td>нет</td><td>да</td><td>бесплатно</td><td>цифр нет</td></tr><tr><td class="n">5</td><td><b><a href="https://apps.apple.com/us/app/spiritual-gifts-by-pastor-mark/id1437838825" target="_blank" rel="noopener">Тесты даров в сторах: Spiritual Gifts Test, Pastor Mark, mySpiritualGifts ↗</a></b><br><span class="small">США · EN</span></td><td>16 даров, 64–80 вопросов</td><td>нет</td><td>да</td><td>бесплатно</td><td>45 и 106 оценок; Pastor Mark не обновлялся с 2019</td></tr><tr><td class="n">6</td><td><b><a href="https://mintools.com/spiritual-gifts-test.htm" target="_blank" rel="noopener">Веб-тесты 7 даров Рим 12 (mintools и др.) ↗</a></b><br><span class="small">США · EN</span></td><td>7 мотивационных даров</td><td>нет</td><td>да, Рим 12</td><td>бесплатно</td><td>цифр нет</td></tr><tr><td class="n">7</td><td><b><a href="https://saddleback.com/sections/pursue-growth/shape-profile" target="_blank" rel="noopener">SHAPE (Saddleback, Рик Уоррен) ↗</a></b><br><span class="small">США · EN</span></td><td>Дары, сердце, способности, личность, опыт; беседа с живым гидом</td><td>нет</td><td>да</td><td>бесплатно</td><td>одна большая церковь</td></tr><tr><td class="n">8</td><td><b><a href="https://tech.eu/2025/06/20/how-romanian-startup-bible-chat-turned-ai-and-faith-into-a-global-phenomenon" target="_blank" rel="noopener">Bible Chat ↗</a></b><br><span class="small">Румыния</span></td><td>Беседа о вере (не тест)</td><td>нет</td><td>вера да, даров нет</td><td>подписка (не проверено)</td><td>«25 млн пользователей» — слова компании, 06.2025</td></tr><tr><td class="n">9</td><td><b><a href="https://dary.spasenie.eu" target="_blank" rel="noopener">Русские тесты даров (dary.spasenie.eu, ncd.life и др.) ↗</a></b><br><span class="small">RU</span></td><td>20–30 «даров служения»</td><td>нет: «не определяет, к чему вы призваны»</td><td>да (не Рим 12)</td><td>бесплатно, пожертвования</td><td>цифр нет</td></tr><tr><td class="n">10</td><td><b><a href="https://coaching4christian.com" target="_blank" rel="noopener">Христианский коучинг призвания (живые люди) ↗</a></b><br><span class="small">RU</span></td><td>Беседа с человеком о «Божьем плане»</td><td>частично</td><td>вера да</td><td>курс 9 500 ₽; сессия 10 000 ₽; программа 108 800–135 000 ₽</td><td>цифр нет</td></tr><tr><td class="g" colspan="7">Русская профориентация</td></tr><tr><td class="n">11</td><td><b><a href="https://navigator-prof.ru" target="_blank" rel="noopener">Навигатор будущего ↗</a></b><br><span class="small">RU</span></td><td>55 вопросов, 12 систем → отчёт 15+ страниц, 20+ профессий</td><td>да</td><td>нет</td><td>2 499 ₽ разово</td><td>цифр нет; отзывы на сайте — заглушки</td></tr><tr><td class="n">12</td><td><b><a href="https://t.me/GigaChat_Bot" target="_blank" rel="noopener">GigaChat «Подобрать университет» (Сбер) ↗</a></b><br><span class="small">RU</span></td><td>Беседа для школьников</td><td>да</td><td>нет</td><td>бесплатно</td><td>весь бот — «715 308 в месяц» (05.12.2026)</td></tr><tr><td class="n">13</td><td><b><a href="https://mcrpo.ru/proekty/bilet-v-budushhee" target="_blank" rel="noopener">«Билет в будущее» ↗</a></b><br><span class="small">RU</span></td><td>Интересы + пробы на предприятиях, 6–11 классы</td><td>да</td><td>нет</td><td>бесплатно</td><td>&gt; 8,5 млн школьников в 2024/25 (региональные сайты)</td></tr><tr><td class="n">14</td><td><b><a href="https://proforientator.ru/services/proforientator" target="_blank" rel="noopener">«Профориентатор» (методика Шмелёва, МГУ) ↗</a></b><br><span class="small">RU</span></td><td>Склонности, способности, личность + живая консультация</td><td>да</td><td>нет</td><td>онлайн бесплатно; с консультацией 6 900 ₽; очно 9 900 ₽</td><td>913 отзывов на своём сайте</td></tr><tr><td class="n">15</td><td><b><a href="https://careertest.ru/feedback" target="_blank" rel="noopener">ПрофГид, careertest.ru ↗</a></b><br><span class="small">RU</span></td><td>Тест интересов и способностей</td><td>да</td><td>нет</td><td>ПрофГид 349 ₽ (с разбором 5 500 ₽); careertest ≈ 390 ₽ (2022)</td><td>careertest — 57 отзывов</td></tr><tr><td class="n">16</td><td><b><a href="https://events.skillbox.ru/proftest" target="_blank" rel="noopener">Skillbox, Нетология, Яндекс Практикум ↗</a></b><br><span class="small">RU</span></td><td>Тесты-лид-магниты: тип мышления → IT</td><td>да, только своё обучение</td><td>нет</td><td>бесплатно</td><td>не нашли</td></tr><tr><td class="g" colspan="7">Популярные в мире</td></tr><tr><td class="n">17</td><td><b><a href="https://apps.apple.com/us/app/16personalities/id6627336149" target="_blank" rel="noopener">16Personalities ↗</a></b><br><span class="small">Великобритания · много языков</span></td><td>16 типов + 5 шкал; результат бесплатно</td><td>раздел «карьера»; платно — 5 ИИ-наставников</td><td>нет</td><td>€29 разово</td><td>«более 1 млрд прохождений» — слова компании</td></tr><tr><td class="n">18</td><td><b><a href="https://www.gallup.com/cliftonstrengths/en/253868/popular-cliftonstrengths-assessment-products.aspx" target="_blank" rel="noopener">CliftonStrengths (Gallup) ↗</a></b><br><span class="small">США</span></td><td>34 таланта по рангу; живой коуч</td><td>прямой связки нет (по ответам пользователей)</td><td>нет</td><td>$24.99 / $59.99</td><td>«30 млн прохождений» — Gallup, 05.2023</td></tr><tr><td class="n">19</td><td><b><a href="https://www.viacharacter.org/about" target="_blank" rel="noopener">VIA Character Strengths ↗</a></b><br><span class="small">США</span></td><td>24 сильные стороны характера</td><td>нет</td><td>нет</td><td>все 24 бесплатно; отчёты $19 / $49</td><td>«40 млн» — слова компании (в FAQ — «около 35 млн»)</td></tr><tr><td class="n">20</td><td><b><a href="https://www.truity.com/test/enneagram-personality-test" target="_blank" rel="noopener">Truity + приложение TrueYou ↗</a></b><br><span class="small">США</span></td><td>Big Five, эннеаграмма, Холланд; в приложении ИИ-коуч</td><td>да (46 профессий в отчёте)</td><td>нет</td><td>$29 разово</td><td>«50 млн» — слова компании; у приложения 33 оценки</td></tr><tr><td class="n">21</td><td><b><a href="https://www.careerexplorer.com/membership/" target="_blank" rel="noopener">CareerExplorer ↗</a></b><br><span class="small">США</span></td><td>Интересы, личность, ценности → 1 500+ профессий</td><td>да</td><td>нет</td><td>было $48 в год; по обзорам 2026 — бесплатно</td><td>«500 млн ответов» — со слов компании в обзорах</td></tr><tr><td class="n">22</td><td><b><a href="https://apps.apple.com/us/app/dimensional-personality-test/id1520060596" target="_blank" rel="noopener">Dimensional ↗</a></b><br><span class="small">США</span></td><td>100+ черт, сравнение с друзьями, вопрос дня, ИИ «Go deep»</td><td>нет</td><td>нет</td><td>$59.99 в год</td><td>iOS 4.91 · 8 689 оценок</td></tr><tr><td class="n">23</td><td><b><a href="https://apps.apple.com/us/app/stupidfish-career-discovery/id6760776878" target="_blank" rel="noopener">StupidFish (05.2026) ↗</a></b><br><span class="small">США</span></td><td>Беседа о целях + оценки → роли, план, резюме</td><td>да</td><td>нет</td><td>бесплатно; Pro $19.99 в месяц</td><td>iOS 4.86 · 688 оценок за полгода</td></tr><tr><td class="n">24</td><td><b><a href="https://apps.apple.com/us/app/co-star-personalized-astrology/id1264782561" target="_blank" rel="noopener">Co–Star — ориентир удержания ↗</a></b><br><span class="small">США</span></td><td>Астрология + ИИ-ответы, ежедневный текст</td><td>нет</td><td>нет</td><td>$8.99 в месяц + разовые</td><td>≈ 30 млн регистраций (2023); 75 % свежих отзывов — 1–2★</td></tr><tr><td class="g" colspan="7">ИИ-стартапы</td></tr><tr><td class="n">25</td><td><b><a href="https://finance.yahoo.com/news/bestselling-author-mark-manson-launches-140000262.html" target="_blank" rel="noopener">Purpose (Марк Мэнсон) ↗</a></b><br><span class="small">США</span></td><td>Ценности и паттерны → ИИ-наставник с памятью</td><td>нет</td><td>нет</td><td>$19.99 в месяц на запуске</td><td>запуск 04.12.2025; «250 000» — сторонняя статья, не проверено</td></tr><tr><td class="n">26</td><td><b><a href="https://deeppersonality.app/" target="_blank" rel="noopener">Deep Personality ↗</a></b><br><span class="small">Канада</span></td><td>28 тестов → ИИ-отчёт 10 000+ слов; сравнение пары</td><td>нет</td><td>нет</td><td>$29 разово; $9.99 в месяц; $149 навсегда</td><td>Product Hunt, 3-е место дня, 03.2026 (по выдаче)</td></tr><tr><td class="n">27</td><td><b><a href="https://www.ycombinator.com/companies/talentpluto" target="_blank" rel="noopener">Pluto (YC S26) ↗</a></b><br><span class="small">США</span></td><td>10 минут голосом → карьерный профиль для работодателей</td><td>да (найм)</td><td>нет</td><td>человеку бесплатно, платят компании</td><td>«40K+» и «18K+» — слова компании, расходятся</td></tr><tr><td class="n">28</td><td><b><a href="https://techcrunch.com/2025/11/25/find-your-grind-raises-5m-to-grow-platform-empowering-students-to-explore-unique-career-paths/" target="_blank" rel="noopener">Find Your Grind ↗</a></b><br><span class="small">США</span></td><td>Образ жизни → 3 пути → ИИ-коуч, школьники</td><td>да</td><td>нет</td><td>платят школы</td><td>«100 000 учеников» — слова компании; привлекли $8 млн</td></tr><tr><td class="n">29</td><td><b><a href="https://news.qq.com/rain/a/20250612A09CX100" target="_blank" rel="noopener">Quark Gaokao (Alibaba) ↗</a></b><br><span class="small">Китай</span></td><td>Отчёт выбора вуза и специальности</td><td>да</td><td>нет</td><td>бесплатно</td><td>«120 млн» выпускников и родителей — qq.com, 06.2025</td></tr><tr><td class="n">30</td><td><b><a href="https://www.pingwest.com/a/301427" target="_blank" rel="noopener">Ceceshi (китайский MBTI + ИИ) ↗</a></b><br><span class="small">Китай</span></td><td>MBTI, астрология + ИИ, маркетплейс консультантов</td><td>нет</td><td>нет</td><td>фримиум + платные консультации</td><td>«45 млн регистраций» — PingWest, 01.2025</td></tr></tbody></table></div>
+      <p class="detail">Sofia AI разобрана отдельно в разделе 03. Полные таблицы на ≈ 80 продуктов — в файлах углов исследования.</p>
+    </details>
+    <a class="src" href="#d-tbl"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> таблица</a>
+  </div>
+</section>
+<section class="block" aria-labelledby="h-sofia" id="sofia">
+  <div class="block-head"><span class="block-no">03</span><h2 id="h-sofia"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg></span><span>Sofia AI — «профессия в коробке»: платит консультант, а не тот, кто проходит</span></h2></div>
+  <div class="card stack">
+    <p class="what">Канал основателя (2 091 пост, 210 про Sofia), закрытый канал «Реалити» (взято 145 из 1 309), канал отзывов (347), сайт с 18 образцами отчёта, 2 ролика YouTube. Внутрь продукта не заходили — не платили.</p>
+    <p class="thesis">Связь с Никитой Куракиным подтверждена разметкой сайта: основатель — «Никита Куракин». Для себя проходят примерно 40–60 % — по его словам.</p>
+    <p class="detail">Запуск 04.04.2025. Сначала продукт описывали как профессию «ИИ профориентатор» для заработка, сейчас — «платформа для раскрытия личности, талантов и жизненной миссии».</p>
+
+    <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg>Цифры основателя расходятся с его же сайтом</h3>
+    <p class="what">Сколько консультантов (ИИ-профориентаторов) — по его постам и по сайту, шт.</p>
+    <figure class="fig">
+      <svg class="chart" viewBox="0 0 320 214" role="img" aria-label="Консультанты Sofia AI: июль 2025 — 150, январь 2026 — 500 и больше, август 2026 — 1000 по словам основателя; на сайте сейчас — 172">
+        <text class="ax" x="0" y="16">06.07.2025 — его слова</text>
+        <rect x="0" y="22" width="38" height="18" rx="4" style="fill:var(--neutral-mark)"/><text class="ax-strong" x="45" y="36">150</text>
+        <text class="ax" x="0" y="66">15.01.2026 — его слова</text>
+        <rect x="0" y="72" width="125" height="18" rx="4" style="fill:var(--neutral-mark)"/><text class="ax-strong" x="132" y="86">500+</text>
+        <text class="ax" x="0" y="116">30.08.2026 — его слова</text>
+        <rect x="0" y="122" width="250" height="18" rx="4" style="fill:var(--neutral-mark)"/><text class="ax-strong" x="257" y="136">1 000</text>
+        <text class="ax" x="0" y="166">05.12.2026 — на их сайте «делятся ссылкой»</text>
+        <rect x="0" y="172" width="43" height="18" rx="4" style="fill:var(--warn-mark)"/><text class="lbl-hi" x="50" y="186" style="fill:var(--warn)">172 ▼</text>
+        <line class="base" x1="0" y1="198.5" x2="320" y2="198.5"/>
+      </svg>
+      <figcaption class="caption">Источник: посты канала основателя (/3890, /4712, /5231) и сайт welcome.sofiaai.pro · собрано 2026-12-05 · <a class="src" href="#d-sofia-num"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> данные</a></figcaption>
+    </figure>
+
+    <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-money"/></svg>Деньги: платит будущий консультант</h3>
+    <ul class="plain">
+      <li><b>4 900 ₽ в месяц</b> — «ИИ-профориентатор»: своя профориентация + инструмент + обучение.</li>
+      <li><b>9 900 ₽ в месяц</b> — «ИИ-трекер»: всё это + Трекер, продажи на высокие чеки, чат с основателем.</li>
+      <li><b>3 000–35 000 ₽</b> — консультант продаёт отчёт знакомым.</li>
+    </ul>
+    <p class="detail">Бот 25.11.2026 и 02.12.2026; у участниц средний чек 12 400 ₽. Возврат в первые 3 дня, отмена подписки в любой момент. Порядок выручки — только расчёт: 1 000 консультантов × 4 900 ₽ ≈ 4,9 млн ₽ в месяц, если все платят.</p>
+
+    <details class="more" id="d-sofia-steps"><summary>Как это работает шаг за шагом (8 шагов)</summary>
+      <ol class="steps"><li>Видит карусель в Instagram, ролик или пост и идёт в бот. Вход открывают и закрывают «окнами»: «Сегодня закрываем вход» (08.11.2026) → «Открыл вход» (17.11.2026).</li><li>В боте — тариф и оплата. Сам Куракин: «без VPN он чаще всего не работает… оплата со Сбера… не проходит с первого раза» (ролик 2025-09-21).</li><li>После оплаты менеджер назначает профориентолога и открывает платформу.</li><li>Согласие на обработку данных → «сначала живое интервью с Софией (текстом или голосом), потом тесты… около 1,5 часа, можно частями».</li><li>Отчёт «в течение пары часов» — веб-страница с боковым меню: карта личности, 16 личностных факторов, сильные стороны, «жизненная миссия», мотивация, карьерный профиль, образ жизни; «5 подходящих профессий и 5, куда лучше не идти; 3 идеи для своего дела»; книги и фильмы «под тебя»; чат в углу.</li><li>Разбор с профориентологом 1–1,5 часа.</li><li>Предложение остаться и стать профориентологом: «сначала себе, потом друзьям, потом первым клиентам».</li><li>Продажа трекерства клиенту — 10 000 ₽ в месяц.</li></ol>
+    </details>
+
+    <details class="more" id="d-sofia-num"><summary>Цифры основателя — его слова (7 дат) и что расходится</summary>
+      <div class="tbl-wrap"><table><thead><tr><th>Дата</th><th>Цитата</th></tr></thead><tbody>
+        <tr><td>2025-05-06</td><td>«за 1 месяц уже 70 человек получили эту профессию и сделали свои первые деньги»</td></tr>
+        <tr><td>2025-07-06</td><td>«300+ профориентаций через ИИ в месяц… 150 ИИ-профориентаторов»</td></tr>
+        <tr><td>2025-12-29</td><td>«Через 3 месяца мы вышли в прибыль… Без инвесторов»</td></tr>
+        <tr><td>2026-01-15</td><td>«35+ стран… 2500+ профориентаций стабильно… 500+ профориентаторов»</td></tr>
+        <tr><td>2026-08-30</td><td>«1000 ИИ-профориентологов из 30 стран»</td></tr>
+        <tr><td>2026-11-09</td><td>«за месяц пришло 18 700 заявок» (85,9 млн просмотров каруселей)</td></tr>
+        <tr><td>2026-12-03</td><td>«С понедельника зашли уже 73 человека»</td></tr>
+      </tbody></table></div>
+      <p class="detail">Почти каждый пост с цифрой заканчивается ссылкой на оплату — это реклама. Выручку, удержание и долю продлений он не называл. Снаружи видно: канал — 21 405 подписчиков, YouTube — 49 900, главный ролик «Как с нуля заработать на ИИ?» — 133 242 просмотра и 1 100 комментариев. Число стран — 30, 35+ и 40+ в разные месяцы. Посты: <a href="https://t.me/oxfordkurakin/5231" target="_blank" rel="noopener">пример — /5231 ↗</a>.</p>
+    </details>
+
+    <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg>Сильно и слабо</h3>
+    <div class="rule">
+      <div class="row y"><b class="lab">Сильно</b><p>Отчёт выглядит дорого (60–80 экранов, графики, миссия); беседа + тесты + живой разбор снимают недоверие к «тестику»; чат по отчёту; после «кто я» сразу Трекер «что делать каждый день»; продают чужими руками; основатель — медиа-двигатель.</p></div>
+      <div class="row n"><b class="lab">Слабо</b><p>Методики не названы, лицензии под вопросом; ценность держится на прогреве («окна», «последние места»); кто «для себя», переплачивает за обучение профессии; «очень энергозатратно»; сырость (VPN для оплаты, сбои автоплатежа); в комментариях — «это ещё одна очередная чёртова пирамида!».</p></div>
+    </div>
+
+    <details class="more" id="d-sofia-us"><summary>Sofia AI и «Дары»: что совпадает, что взять, чего не брать</summary>
+      <div class="rule">
+        <div class="row l"><b class="lab">Совпадает</b><p>Ядро «кто я и куда»: сильные стороны, профессии «подходит / не подходит», миссия, ИИ-беседа + тесты, отчёт-профиль, русский язык, подростки.</p></div>
+        <div class="row n"><b class="lab">У них есть, у нас нет</b><p>Отчёт 60–80 экранов, чат по отчёту, Junior с отчётом родителю, Трекер, живой разбор, ~1 000 консультантов (его слова), 5 языков, канал привлечения, «3 идеи для своего дела».</p></div>
+        <div class="row y"><b class="lab">У нас есть, у них нет</b><p>7 даров по Рим 12:6–8; христианская рамка «служение, а не только карьера»; мост «дар → профессия»; продукт «для себя» без подписки на профессию; церкви и общины как канал; открытые методики с названными авторами.</p></div>
+        <div class="row y"><b class="lab">Что взять</b><p>Отчёт как веб-страницу с чатом по результатам; шаг к действию сразу после отчёта; открытые вопросы голосом или текстом плюс короткие с вариантами; живой разбор как платную надстройку (у нас — наставник или служитель); отдельный отчёт родителю — если пойдём к подросткам.</p></div>
+        <div class="row n"><b class="lab">Чего не брать</b><p>Вход «окнами» и давление сроком; модель «стань консультантом» и сеть партнёров; закрытые методики; подписку за разовый результат; объём ради объёма — участники пишут «энергозатратно».</p></div>
+      </div>
+      <p class="detail">Методики: основатель их не называет («Оксфорд, Кембридж, нобелевские лауреаты»). По названиям шкал в образцах похоже на 16 факторов Кеттелла, типы Холланда и модель мотивации Герчикова — это наблюдение, не проверено; лицензий не видно. Модель ИИ названа один раз: «оплата чата GPT» (2025-09).</p>
+    </details>
+    <a class="src" href="#d-sofia-steps"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> шаги</a>
+  </div>
+</section>
+<section class="block" aria-labelledby="h-pain" id="pain">
+  <div class="block-head"><span class="block-no">04</span><h2 id="h-pain"><span class="ic-box bad"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-review"/></svg></span><span>Главная боль — «результат есть, а что делать с жизнью и работой»</span></h2></div>
+  <div class="card stack">
+    <p class="what">≈ 70 дословных отзывов с App Store, Reddit, RuStore, careertest.ru, Trustpilot, Telegram — на английском и русском, 2020–2026. Ниже 3 из 15 самых показательных.</p>
+    <blockquote class="quote"><p>очень разочаровал результат в виде списка из 10 профессий, каждую из которых я отметаю сразу же</p><footer>careertest.ru, отзывы · 08.01.2024 · <a href="https://careertest.ru/feedback" target="_blank" rel="noopener">страница ↗</a></footer></blockquote>
+    <blockquote class="quote"><p>I'm struggling to connect these results with specific job roles.</p><footer>Reddit, r/StrengthsFinder · 06.08.2026 · <a href="https://www.reddit.com/r/StrengthsFinder/comments/1vh8l46/" target="_blank" rel="noopener">страница ↗</a></footer></blockquote>
+    <div class="donut-row">
+      <svg class="donut" viewBox="0 0 42 42" role="img" aria-label="У Co–Star 75 процентов из 250 последних отзывов — 1–2 звезды">
+        <circle cx="21" cy="21" r="15.9155" fill="none" style="stroke:var(--surface-2)" stroke-width="6"/>
+        <circle cx="21" cy="21" r="15.9155" fill="none" style="stroke:var(--bad-mark)" stroke-width="6" stroke-dasharray="75 25" transform="rotate(-90 21 21)"/>
+        <text x="21" y="23.5" text-anchor="middle" style="font-size:8px;font-weight:800;fill:var(--ink)">75 %</text>
+      </svg>
+      <p class="donut-note"><b>75 % из 250</b><br>последних отзывов Co–Star — 1–2★ («продались ИИ»), хотя общий рейтинг 4.78 по 205 870 оценкам<small>Сняли 27.04–03.12.2026 · <a class="src" href="#d-pain"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> отзывы</a></small></p>
+    </div>
+    <p class="thesis">Любят: «узнал себя», ведение по шагам, честность («скажет, когда не уверен»), живой человек после теста. Не терпят: оплату в конце, лимиты после привыкания, общий ИИ-текст, разнобой тестов, голый список профессий.</p>
+    <p class="detail">Верующие приходят подтвердить то, что уже чувствуют, и больше доверяют пастору, чем тесту. Годно ≥ 2027-12: боль старая и устойчивая.</p>
+    <details class="more" id="d-pain"><summary>Все 15 отзывов (без имён авторов)</summary>
+      <p class="qgrp">Платят в конце и лимиты после привыкания</p><ul class="qlist"><li><blockquote class="quote"><p>They have you take the entire 11 page test and THEN tell you you have to pay for the results.</p><footer>Truity, Trustpilot · 24.09.2026 · <a href="https://www.trustpilot.com/review/www.truity.com" target="_blank" rel="noopener">страница ↗</a></footer></blockquote></li><li><blockquote class="quote"><p>можно с самого начала сообщать что результаты теста платные</p><footer>careertest.ru, отзывы · 22.10.2024 · <a href="https://careertest.ru/feedback" target="_blank" rel="noopener">страница ↗</a></footer></blockquote></li><li><blockquote class="quote"><p>решила зайти написать ещё раз, а она стала только с премиум подпиской</p><footer>AI Therapist, RuStore · 25.11.2026 · <a href="https://rustore.ru/catalog/app/com.example.aitherapist/reviews" target="_blank" rel="noopener">страница ↗</a></footer></blockquote></li></ul><p class="qgrp">Результат есть, а что делать с работой</p><ul class="qlist"><li><blockquote class="quote"><p>I took the CliftonStrengths 34 assessment to get more clarity on my future career, but I&#x27;m struggling to connect these results with specific job roles.</p><footer>Reddit, r/StrengthsFinder · 06.08.2026 · <a href="https://www.reddit.com/r/StrengthsFinder/comments/1vh8l46/" target="_blank" rel="noopener">страница ↗</a></footer></blockquote></li><li><blockquote class="quote"><p>I have never done that in my life, how am I supposed to know if I like it or dislike it?</p><footer>Reddit, r/findapath · 14.11.2026 · <a href="https://www.reddit.com/r/findapath/comments/1xw0yma/" target="_blank" rel="noopener">страница ↗</a></footer></blockquote></li><li><blockquote class="quote"><p>очень разочаровал результат в виде списка из 10 профессий, каждую из которых я отметаю сразу же</p><footer>careertest.ru, отзывы · 08.01.2024 · <a href="https://careertest.ru/feedback" target="_blank" rel="noopener">страница ↗</a></footer></blockquote></li><li><blockquote class="quote"><p>очень долгий тест. а результат достаточно размыт</p><footer>careertest.ru, отзывы · 19.01.2021 · <a href="https://careertest.ru/feedback" target="_blank" rel="noopener">страница ↗</a></footer></blockquote></li></ul><p class="qgrp">Разные тесты — разные ответы</p><ul class="qlist"><li><blockquote class="quote"><p>In 16p: I&#x27;m INTJ. In Sakinorva… I&#x27;m INFJ… In Truity: I&#x27;m INTJ… In the apps I installed… 1) ISFJ and 2) INFJ. I&#x27;m confused</p><footer>Reddit, r/mbti · 11.11.2026 · <a href="https://www.reddit.com/r/mbti/comments/1xt7h9j/" target="_blank" rel="noopener">страница ↗</a></footer></blockquote></li></ul><p class="qgrp">ИИ сделал хуже (волна 2026 года)</p><ul class="qlist"><li><blockquote class="quote"><p>the horoscopes were silly and nonsensical, and repetitive. Turns out, the company sold out to AI to do all the work for them.</p><footer>Co–Star, App Store · 25.11.2026 · <a href="https://apps.apple.com/us/app/co-star-personalized-astrology/id1264782561" target="_blank" rel="noopener">страница ↗</a></footer></blockquote></li><li><blockquote class="quote"><p>a useless AI chat feature that doesn&#x27;t give any answers and instead just circles around the same thing over and over again.</p><footer>The Pattern, App Store · 02.11.2026 · <a href="https://apps.apple.com/us/app/the-pattern/id1071085727" target="_blank" rel="noopener">страница ↗</a></footer></blockquote></li></ul><p class="qgrp">Вера: подтвердить дар; дар и работа — одна тема</p><ul class="qlist"><li><blockquote class="quote"><p>This app has helped me to confirm my giftings from God so that I can be confident in serving the body of Christ.</p><footer>Ediphai, App Store · 03.12.2025 · <a href="https://apps.apple.com/us/app/ediphai/id6755570010" target="_blank" rel="noopener">страница ↗</a></footer></blockquote></li><li><blockquote class="quote"><p>Anyone just not know what your spiritual gift is? Like where you should be serving, what you&#x27;re good at?</p><footer>Reddit, r/TrueChristian (дальше автор перечисляет свою оплачиваемую работу) · 10.11.2026 · <a href="https://www.reddit.com/r/TrueChristian/comments/1xsgdr0" target="_blank" rel="noopener">страница ↗</a></footer></blockquote></li><li><blockquote class="quote"><p>look to the Bible, and look to a pastor that knows and cares for you</p><footer>Spiritual Gifts by Pastor Mark, App Store · 02.05.2020 · <a href="https://apps.apple.com/us/app/spiritual-gifts-by-pastor-mark/id1437838825" target="_blank" rel="noopener">страница ↗</a></footer></blockquote></li></ul><p class="qgrp">За что хвалят</p><ul class="qlist"><li><blockquote class="quote"><p>It feels like a knowledgeable personal advisor and will tell you when is not sure about something.</p><footer>StupidFish, App Store · 15.07.2026 · <a href="https://apps.apple.com/us/app/stupidfish-career-discovery/id6760776878" target="_blank" rel="noopener">страница ↗</a></footer></blockquote></li><li><blockquote class="quote"><p>файл настолько понятный и подробный, что будто профориентолог к нему и не нужен</p><footer>Sofia AI, участница; канал основателя, отзывы отобраны им · 22.08.2026 · <a href="https://t.me/oxfordkurakin/5218" target="_blank" rel="noopener">страница ↗</a></footer></blockquote></li></ul>
+    </details>
+  </div>
+</section>
+<section class="block" aria-labelledby="h-gap" id="gap">
+  <div class="block-head"><span class="block-no">05</span><h2 id="h-gap"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg></span><span>Пустых мест девять, но пусто не значит «спрос есть»</span></h2></div>
+  <div class="card stack">
+    <p class="what">«Пусто» = «не нашли за 92 поиска». Готовность платить не мерил ни один угол.</p>
+    <ul class="plain">
+      <li><b>Профессия + 7 даров + ИИ-беседа</b> в одном профиле — нет ни у кого.</li>
+      <li><b>Автоматический тест 7 даров Рим 12 на русском</b> — нет, есть только бумажный.</li>
+      <li><b>Мост «дар → профессия»</b> — нет: тесты даров ведут в служение при церкви.</li>
+    </ul>
+    <details class="more" id="d-gap"><summary>Все 9 пустых мест и кто ближе всех</summary>
+      <div class="tbl-wrap"><table><thead><tr><th class="n">№</th><th>Чего нет</th><th>Ближе всех и чего не хватает</th></tr></thead><tbody><tr><td class="n">1</td><td><b>Профессия + 7 даров Рим 12 + ИИ-беседа в одном профиле</b></td><td>Ediphai — дары и беседа без профессии; Sofia — профессия и беседа без веры; DiscipleIQ — поле «Vocation» без беседы</td></tr><tr><td class="n">2</td><td><b>Автоматический тест 7 даров Рим 12 на русском</b></td><td>есть только бумажный «Узнай свой дар»; русские тесты меряют 20–30 даров служения</td></tr><tr><td class="n">3</td><td><b>Мост «дар → профессия»</b></td><td>тесты даров ведут к служению в церкви, профтесты о вере не знают; люди сами смешивают дар и работу</td></tr><tr><td class="n">4</td><td><b>Христианская ИИ-беседа на русском о человеке, а не о Библии</b></td><td>русские христианские боты отвечают на вопросы о вере, портрет не строит никто</td></tr><tr><td class="n">5</td><td><b>Отчёт, который объясняет расхождения тестов и разделяет «тест сказал» и «беседа сказала»</b></td><td>Deep Personality, Sofia, «Навигатор» сводят тесты, но расхождения не объясняют</td></tr><tr><td class="n">6</td><td><b>Человек рядом после профиля: наставник, пастор, община</b></td><td>Gallup продаёт коучей, Sofia — консультанта, Ediphai повернул к церквям (английский)</td></tr><tr><td class="n">7</td><td><b>Мнение близких о даре</b></td><td>ncd.life — анонимные оценки знакомых для даров служения; Dimensional — сравнение с друзьями, но без даров</td></tr><tr><td class="n">8</td><td><b>Платный продукт для русских христиан</b></td><td>все тесты даров бесплатные; платят только за людей (коучинг 9 500–10 000 ₽)</td></tr><tr><td class="n">9</td><td><b>ИИ-толкователь чужого теста (Gallup, 16P → профессия и дары)</b></td><td>в Китае люди сами носят отчёт Gallup в Gemini; продукта нет; права на чужие отчёты — вопрос</td></tr></tbody></table></div>
+    </details>
+  </div>
+</section>
+<section class="block" aria-labelledby="h-money" id="money">
+  <div class="block-head"><span class="block-no">06</span><h2 id="h-money"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-money"/></svg></span><span>Деньги: разовый отчёт, церкви и живой человек — подписка на текст не держится</span></h2></div>
+  <div class="card stack">
+    <p class="what">Цены лидеров, 2026-12-05; конверсии нет — только оценки. Слабо обосновано: готовность платить не проверяли.</p>
+    <p class="thesis">У тестов даров в сторах не больше 106 оценок, деньги видны только у церквей — но это прайс, а не продажи. <a class="src" href="#d-tbl"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> таблица аналогов</a></p>
+    <div class="rule">
+      <div class="row y"><b class="lab">1 · Бесплатный результат → платный отчёт разово</b><p>Мир: 16Personalities €29, Truity $29, Gallup $24.99 / $59.99, VIA $19 / $49. Россия: ПрофГид 349 ₽, «Навигатор» 2 499 ₽. Цену показать до первого вопроса; порядок всех 7 даров — бесплатно (VIA отдаёт все 24), платно — глубина и шаги.</p></div>
+      <div class="row y"><b class="lab">2 · Церкви и группы: карта даров команды</b><p>Spiritual Gifts Plus — $49.99 / $79.99 / $99.99 в месяц, людям бесплатно. Самые устойчивые деньги у лидеров — организации. Но это прайс, а не продажи.</p></div>
+      <div class="row y"><b class="lab">3 · Живой человек как платная надстройка</b><p>«Профориентатор» с консультацией 6 900 ₽; ПрофГид с разбором 5 500 ₽; христианский коучинг 9 500–10 000 ₽. У нас — наставник или служитель, ИИ готовит его к встрече.</p></div>
+      <div class="row n"><b class="lab">Не брать</b><p>Подписку на ежедневный ИИ-текст (Co–Star); лимиты после привыкания; оплату после теста; модель «стань консультантом»; тест как приманку на чужие курсы.</p></div>
+    </div>
+    <p class="detail">Подписку — позже и только на живую беседу или трекер: образцы StupidFish $19.99 в месяц, Purpose $19.99, Ediphai $9.99. Тест проходят один раз: у Truity «50 млн прохождений» (слова компании) и 33 оценки у приложения — но меры разные, вывод слабый.</p>
+  </div>
+</section>
+<section class="block" aria-labelledby="h-dis" id="dis">
+  <div class="block-head"><span class="block-no">07</span><h2 id="h-dis"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg></span><span>Источники спорят: цифры Sofia не сходятся даже внутри её же материалов</span></h2></div>
+  <div class="card stack">
+    <p class="what">Расхождения, которые мы нашли и не сгладили.</p>
+    <ul class="plain">
+      <li><b>Sofia, консультанты:</b> «1 000 профориентологов» (30.08.2026) и «172 профориентатора делятся ссылкой» на его же сайте.</li>
+      <li><b>Sofia, отчёт:</b> «через 5 минут… 67 страниц» (2025-08) → «в течение пары часов» (2026-11); объём «50+», «60–80», «70», «более 80».</li>
+      <li><b>Беседа или тест:</b> исследование (33 человека, по выдаче): беседа совпадает с тестом лишь на r = 0,38–0,58, для замера тест сильнее. Вывод свода: тест — замер, беседа — смысл, человек — доверие; это три слоя.</li>
+      <li><b>«Gallup прямо говорит: связки с профессией нет»</b> — на деле ответ пользователя Reddit, а не позиция Gallup.</li>
+    </ul>
+    <details class="more" id="d-dis"><summary>Ещё 8 расхождений</summary>
+      <ul class="plain">
+        <li>Деление денег у Sofia: «30% мне, 70% вам» (2025-08) и «в будущем будет 70 на 30» (2025-09); действует ли сейчас — неизвестно.</li>
+        <li>Purpose: $19.99 в месяц на запуске против $39.99 в месяц и $259.99 в год в App Store (по выдаче).</li>
+        <li>Pluto: «40K+» на странице YC и «18K+» в посте запуска.</li>
+        <li>VIA: «более 40 млн» и «около 35 млн» в FAQ.</li>
+        <li>«Билет в будущее»: «> 8,5 млн» и «около 2 млн» — разные меры.</li>
+        <li>SpiritualGiftsTest.com: «1 500 церквей» (2020) → «15 000+» сейчас, сайт не открылся.</li>
+        <li>Deep Personality: 28 тестов в описании, на сравнительных страницах — один тест; продукт, похоже, сузился, не проверено.</li>
+        <li>Ediphai: версия 3.0.0 «от Nov 21» без года; владелец — LLC в сторе и Inc. на сайте.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+<section class="block" aria-labelledby="h-crit" id="crit">
+  <div class="block-head"><span class="block-no">08</span><h2 id="h-crit"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/></svg></span><span>Критик понизил уверенность: «не нашли» — не значит «надо строить»</span></h2></div>
+  <div class="card stack">
+    <p class="what">Второй взгляд на свод — другая модель, не автор свода, 2026-12-06.</p>
+    <ul class="plain">
+      <li><b>«Не нашли» ≠ «ниша свободна».</b> Согласны. Рекомендация (а) остаётся, но условно: до сборки — живые разговоры и предложение с ценой.</li>
+      <li><b>Выводы о деньгах и удержании сильнее данных.</b> Мало оценок в сторе ≠ маленький рынок; прайс церкви ≠ продажи. Оба вывода понижены до «слабо обосновано».</li>
+      <li><b>Рамка «для всех» смещена к церкви.</b> Верно: проверять отдельно базовое предложение и вариант с дарами — людям вне церкви и верующим, ответы не смешивать.</li>
+      <li><b>Мост «дар → профессия» сам не проверен.</b> До проверки профессии — гипотезы для проб, не ответ «твоя профессия».</li>
+    </ul>
+    <details class="more" id="d-crit"><summary>Что принято, что нет, и проверка цитат</summary>
+      <ul class="plain">
+        <li>Принято: Sofia изнутри не проходили — вывод про устройство снаружи; поправка дат «годно до» с 2026 на 2027.</li>
+        <li>Не принято: «вариант (в) исключать рано». (в) значит «рынок закрыт, не строим», а закрытым он не выглядит ни по одному углу. Но выбор между (а) и «сначала ручной платный пилот без приложения» — честная развилка.</li>
+        <li>Проверка цитат: 8 проверено — 2 подтверждены, 5 с мелкими поправками (ни одна не меняет вывод), 1 не открылась (Reddit отдал 403, держится на двух других площадках). Механика цитат: 11 — 10 подтверждены, 1 не отдала текст.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+<section class="block" aria-labelledby="h-lim" id="lim">
+  <div class="block-head"><h2 id="h-lim"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg></span><span>Ограничения: «не нашли» — не значит «нет», а цифры — слова компаний</span></h2></div>
+  <ul class="limits">
+    <li>Стартап Радар не сделан (Mac был недоступен 05.12). Instagram почти не смотрели (1 запрос), VK изнутри — нет, YouTube-обзоры приложений пропущены, языки кроме английского, русского и китайского не искали.</li>
+    <li>Sofia AI изнутри не проходили — это 4 900 ₽, решение за тобой. Методики, лицензии, модель ИИ, юрлицо и оферта не проверены.</li>
+    <li>Все цифры масштаба Sofia, 16Personalities (1 млрд), Truity (50 млн), Gallup (30 млн), VIA (40 млн), Bible Chat (25 млн) и др. — только слова компаний, у многих рекламный мотив.</li>
+    <li>Сторонние оценки (Boo ≈ $900 тыс. в месяц, конверсия 16Personalities «меньше 2 %») и данные «по выдаче» без открытия страницы — не проверены; сайт SpiritualGiftsTest.com не открылся.</li>
+    <li>Пустая ниша ≠ спрос. Ни один угол не мерил, готовы ли люди платить за слой даров.</li>
+  </ul>
+  <details class="more"><summary>Что именно взято из выдачи поиска</summary>
+    <p class="detail">Purpose (цены App Store и «250 000»), Blomma $5M, CareerVillage (цифры и лицензия), Deep Personality (дата Product Hunt и сужение), myPLACE, DiscipleIQ, Google Play у христианских приложений, hh.ru 550 ₽, «Билет в будущее» 8,5 млн (с региональных сайтов), работа ботов @-каналов (видно только описание), доступна ли оплата Gallup, VIA, Truity из России.</p>
+  </details>
+</section>
+<section class="block" aria-labelledby="h-src" id="src">
+  <div class="block-head"><h2 id="h-src"><span class="ic-box "><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg></span><span>Источники и метод</span></h2></div>
+  <div class="card">
+    <p class="what">Сколько смотрели</p>
+    <div class="kpis"><div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg><div class="kpi-v">92</div></div><div class="kpi-l">поиска: ИИ-стартапы 25 · популярные 27 · христианские и русские 30 · Sofia 10</div></div><div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg><div class="kpi-v">49</div></div><div class="kpi-l">открытий страниц, с текстом ≈ 41 (сайт Sofia, 18 образцов её отчёта)</div></div><div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg><div class="kpi-v">≈ 80</div></div><div class="kpi-l">продуктов в таблицах; 30 лучших — в разделе 02</div></div><div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-review"/></svg><div class="kpi-v">1 900+</div></div><div class="kpi-l">отзывов App Store прочитали через открытый API, у 30+ приложений</div></div><div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-review"/></svg><div class="kpi-v">≈ 70</div></div><div class="kpi-l">дословных отзывов; 15 самых показательных — в разделе 04</div></div><div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg><div class="kpi-v">2 091</div></div><div class="kpi-l">пост канала Никиты Куракина; 210 — про Sofia AI</div></div></div>
+    <ul class="sources" style="margin-top:14px">
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://welcome.sofiaai.pro" target="_blank" rel="noopener">Сайт Sofia AI ↗</a><small>разметка и 18 образцов отчёта · снято 2026-12-05</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://t.me/oxfordkurakin" target="_blank" rel="noopener">Канал основателя Sofia AI ↗</a><small>2 091 пост, 210 про Sofia · опорные посты /3474, /3890, /4649, /4712, /5231, /5295, /5363, /5452</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://t.me/sofiaai_otzyvy" target="_blank" rel="noopener">Канал отзывов Sofia AI ↗</a><small>347 постов 2025-12-11…2026-12-05 · ведёт сам проект</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://youtu.be/_SBsBm3r0KM" target="_blank" rel="noopener">Ролик «Как с нуля заработать на ИИ?» ↗</a><small>2025-09-21 · и ещё один ролик 2025-08 с 70 комментариями</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://apps.apple.com/us/app/ediphai/id6755570010" target="_blank" rel="noopener">Ediphai, App Store ↗</a><small>версия от 26.11.2025 · открыто</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://spiritualgiftsplus.com" target="_blank" rel="noopener">Spiritual Gifts Plus ↗</a><small>тарифы церквей · открыто</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://navigator-prof.ru" target="_blank" rel="noopener">Навигатор будущего ↗</a><small>2 499 ₽ · открыто</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://www.reddit.com/r/findapath/comments/1xw0yma/" target="_blank" rel="noopener">Reddit: r/findapath ↗</a><small>2026-11-14 · ещё r/StrengthsFinder, r/mbti, r/TrueChristian</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-time"/></svg><div>Дата сбора: 2026-12-05, проверка 2026-12-06<small>данные могли измениться после этой даты</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg><div>Объём: 92 поиска, 49 открытий страниц, 1 900+ отзывов App Store, 10 000 постов четырёх христианских сообществ Reddit<small>четыре угла: ИИ-стартапы мира · популярные приложения · христианские и русские · Sofia AI</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg><div>Как считали: масштаб — всегда «слова компании», кроме оценок сторов<small>оценки сняты через открытый API; «75 % из 250» — доля 1–2★ среди последних 250 отзывов</small></div></li>
+    </ul>
+    <details class="more" id="d-meth"><summary>Метод и уровень доверия</summary>
+      <ul class="plain">
+        <li>Доверие среднее: 4 исследователя по углам, затем общий свод.</li>
+        <li>Независимый проверщик цитат: 8 цитат, 14 открытий страниц. Механика цитат: 11, подтверждено 10.</li>
+        <li>Внешний критик свода — не автор свода.</li>
+        <li>Ники и имена частных лиц из отзывов и чатов в отчёте не показаны; публичные — Никита Куракин, компании и продукты.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+<p class="foot">Собрано 2026-12-06 · исследование 379</p>
+</main>
+<script>
+(function(){
+  function open(h){ if(!h||h.length<2) return; var t=document.getElementById(decodeURIComponent(h.slice(1))); if(!t) return;
+    for(var d=t.closest('details'); d; d=d.parentElement&&d.parentElement.closest('details')) d.open=true; }
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href^="#"]'); if(a) open(a.getAttribute('href')); });
+  window.addEventListener('hashchange',function(){ open(location.hash); }); open(location.hash);
+})();
+</script>
+</body>
+</html>
