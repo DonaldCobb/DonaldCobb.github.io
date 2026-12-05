@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Золото в Библии</title>
+<style>
+/* ===== Токены. Меняйте цвета только здесь. ===== */
+:root{
+  color-scheme: light;
+  --bg:#f6f5f1;          /* фон страницы */
+  --surface:#ffffff;     /* карточки */
+  --surface-2:#efede7;   /* подложки, дорожки баров */
+  --line:#e3e0d7;        /* волосяные линии */
+  --ink:#16150f;         /* главный текст */
+  --ink-2:#3d3b34;       /* тезисы второго ряда */
+  --muted:#5f5c53;       /* подробности, подписи */
+  --axis:#8b877c;        /* оси, сетка-подписи (крупный/графический) */
+  --accent:#2a78d6;      /* акцент 1: марки графиков, серия А */
+  --accent-ink:#1d5bb0;  /* акцент 1 для текста */
+  --accent-2:#eb6834;    /* акцент 2: серия Б */
+  --accent-2-ink:#b0461b;
+  --neutral-mark:#8e8a80;/* обычные столбики, «остальное» (≥ 3:1 к карточке) */
+  /* сигналы: только когда цвет ЗНАЧИТ хорошо / плохо / внимание; всегда со значком и словом */
+  --good:#1b7a3a;  --good-mark:#24994a; --good-bg:#e6f3e9;
+  --bad:#b4261c;   --bad-mark:#d03b3b;  --bad-bg:#fbe8e5;
+  --warn:#8a5600;  --warn-mark:#c27c00; --warn-bg:#fdf1d8;
+  --radius:16px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#121210; --surface:#1c1b19; --surface-2:#282723; --line:#34322d;
+    --ink:#f3f1eb; --ink-2:#dcd9d0; --muted:#aeaa9f; --axis:#8f8b80;
+    --accent:#3987e5; --accent-ink:#86b6ef; --accent-2:#d95926; --accent-2-ink:#f0a07a;
+    --neutral-mark:#77746b;
+    --good:#6fd08c; --good-mark:#2fb35a; --good-bg:#15291b;
+    --bad:#ff8f85;  --bad-mark:#e66767;  --bad-bg:#3a1714;
+    --warn:#f2bd55; --warn-mark:#d99a1c; --warn-bg:#33270c;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#121210; --surface:#1c1b19; --surface-2:#282723; --line:#34322d;
+  --ink:#f3f1eb; --ink-2:#dcd9d0; --muted:#aeaa9f; --axis:#8f8b80;
+  --accent:#3987e5; --accent-ink:#86b6ef; --accent-2:#d95926; --accent-2-ink:#f0a07a;
+  --neutral-mark:#77746b;
+  --good:#6fd08c; --good-mark:#2fb35a; --good-bg:#15291b;
+  --bad:#ff8f85;  --bad-mark:#e66767;  --bad-bg:#3a1714;
+  --warn:#f2bd55; --warn-mark:#d99a1c; --warn-bg:#33270c;
+}
+
+/* ===== Основа ===== */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font);
+  overflow-wrap:break-word;word-break:normal;hyphens:auto;-webkit-font-smoothing:antialiased}
+.page{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+.num,.kpi-v,.sig-num,.bar-v,td.n{font-variant-numeric:tabular-nums}
+p{margin:0}
+a{color:var(--accent-ink)}
+img,svg{max-width:100%}
+
+/* Уровень 1 — заголовки */
+.kicker{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:8px 0 12px}
+h2{font-size:22px;line-height:1.25;font-weight:750;letter-spacing:-.01em;margin:0}
+h3{font-size:16px;line-height:1.35;font-weight:700;margin:0}
+/* Уровень 2 — тезис */
+.thesis{font-size:18px;line-height:1.4;font-weight:650;color:var(--ink)}
+/* Уровень 3 — подробности */
+.detail,.caption{font-size:14.5px;line-height:1.55;font-weight:400;color:var(--muted)}
+.detail+.detail{margin-top:8px}
+.small{font-size:13px;color:var(--muted)}
+
+/* Шапка */
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:1;padding:7px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.lede{margin-top:20px;font-size:20px;line-height:1.4;font-weight:700;letter-spacing:-.005em}
+.lede em{font-style:normal;color:var(--accent-ink)}
+
+/* Блоки */
+.block{margin-top:44px}
+.block-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;scroll-margin-top:16px}
+.block-head h2{padding-top:7px}
+.block-no{font-size:13px;font-weight:700;line-height:42px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:22px}
+/* h2 раздела — ВЫВОД (по одним h2 отчёт понятен); .what под ним — что измерено, единицы, период */
+.what{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink-2)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card+.card{margin-top:12px}
+.stack>*+*{margin-top:12px}
+
+/* «Главное за 10 секунд» — карточки-выводы с сигналом */
+.tldr{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:700px){.tldr{grid-template-columns:repeat(3,1fr)}}
+.sig{border-radius:var(--radius);padding:16px 16px 18px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.sig.good{background:var(--good-bg);border-color:transparent}
+.sig.bad{background:var(--bad-bg);border-color:transparent}
+.sig.warn{background:var(--warn-bg);border-color:transparent}
+.flag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.good .flag,.t-good{color:var(--good)}
+.bad .flag,.t-bad{color:var(--bad)}
+.warn .flag,.t-warn{color:var(--warn)}
+.sig-num{display:block;font-size:38px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:10px 0 8px}
+.good .sig-num{color:var(--good)} .bad .sig-num{color:var(--bad)} .warn .sig-num{color:var(--warn)}
+.sig .thesis{font-size:17px}
+.sig .detail{margin-top:8px;color:var(--ink-2)}
+
+/* KPI-ряд */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.kpi-v{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.kpi-l{margin-top:6px;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.delta{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;padding:4px 8px;border-radius:999px}
+.delta.up{color:var(--good);background:var(--good-bg)}
+.delta.down{color:var(--bad);background:var(--bad-bg)}
+.delta.flat{color:var(--warn);background:var(--warn-bg)}
+
+/* Графики */
+.fig{margin:16px 0 0}
+/* Графики рисуем в viewBox шириной 320 — это ширина карточки на телефоне 390 px: 1 единица ≈ 1 px,
+   .ax 13 → на экране ≈ 13 px (не мельче 12). На десктопе график не шире 420 px, чтобы подписи не раздувались. */
+.fig svg.chart{display:block;width:100%;max-width:420px;height:auto}
+.fig figcaption{margin-top:10px}
+figcaption a.src,.detail a.src{margin-top:0;padding:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;font-size:13px;color:var(--ink-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg text{font-family:var(--font)}
+.ax{fill:var(--muted);font-size:13px}
+.ax-strong{fill:var(--ink);font-size:14px;font-weight:700}
+.lbl-hi{fill:var(--accent-ink);font-size:14px;font-weight:700}  /* подпись выделенной серии прямо у линии */
+.grid{stroke:var(--line);stroke-width:1}
+.base{stroke:var(--axis);stroke-width:1}
+
+/* Горизонтальные бары (HTML — текст остаётся крупным на любом экране) */
+.hbars{list-style:none;margin:16px 0 0;padding:0}
+.hbars li+li{margin-top:12px}
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;line-height:1.35}
+.bar-name{min-width:0}
+.bar-v{font-weight:700;white-space:nowrap}
+.bar-v small{font-weight:400;color:var(--muted);font-size:13px}
+.track{height:10px;margin-top:6px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.fill{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.fill.good{background:var(--good-mark)} .fill.bad{background:var(--bad-mark)} .fill.warn{background:var(--warn-mark)}
+.fill.n{background:var(--neutral-mark)} .fill.b{background:var(--accent-2)}
+
+/* Кольцо доли */
+.donut-row{display:flex;align-items:center;gap:18px;margin-top:14px}
+.donut{flex:0 0 120px;width:120px;height:120px}
+.donut-row .legend{margin:0;flex-direction:column;gap:8px}
+.donut-note{font-size:15px;line-height:1.45;color:var(--ink-2)} .donut-note b{font-size:20px;color:var(--ink)}
+
+/* Сравнение рядом */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.side{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;position:relative;overflow:hidden}
+.side::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--accent)}
+.side.b::before{background:var(--accent-2)}
+.side h3{font-size:15px}
+.side dl{margin:10px 0 0}
+.side dt{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.3}
+.side dd{margin:2px 0 0;font-size:20px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.side dd small{font-size:13px;font-weight:400;color:var(--muted)}
+
+/* Цитата-основание */
+.quote{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--surface-2)}
+.quote p{font-size:16px;line-height:1.5;color:var(--ink)}
+.quote p::before{content:"«"} .quote p::after{content:"»"}
+.quote footer{margin-top:6px;font-size:13px;color:var(--muted)}
+
+/* Что делать */
+.actions{list-style:none;counter-reset:a;margin:0;padding:0}
+.actions li{counter-increment:a;position:relative;padding-left:46px}
+.actions li+li{margin-top:20px}
+.actions li::before{content:counter(a);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;
+  background:var(--ink);color:var(--bg);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+.actions .detail{margin-top:6px}
+
+/* Ограничения */
+.limits{margin:0;padding-left:18px}
+.limits li{font-size:14.5px;line-height:1.55;color:var(--muted)}
+.limits li+li{margin-top:6px}
+
+/* Свёртка подробностей */
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+details.more>summary{cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--accent-ink);display:flex;align-items:center;gap:8px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.more[open]>summary::before{transform:rotate(45deg)}
+details.more>*:not(summary){margin-top:12px}
+
+/* Таблицы в подробностях */
+.tbl-wrap{max-width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:650;color:var(--muted);font-size:13px}
+td.n,th.n{text-align:right}
+
+/* ===== Иконки: один набор (контур 1,75 на сетке 24, цвет — currentColor), набор в <svg class="sprite"> в начале body.
+   Иконка — навигация для сканирования: у раздела, ключевой цифры, сигнала, ссылки. Не украшение: без иконки смысл тот же. ===== */
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{display:inline-block;width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+/* Размеры — визуальный якорь: у заголовка раздела 28 px, у ключевой цифры 24 px, в строках ≥ 18 px */
+.ic-sm{width:18px;height:18px;vertical-align:-4px}
+.ic-box{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:var(--surface-2);color:var(--ink-2)}
+.ic-box .ic{width:28px;height:28px}
+.ic-box.good{background:var(--good-bg);color:var(--good)} .ic-box.bad{background:var(--bad-bg);color:var(--bad)} .ic-box.warn{background:var(--warn-bg);color:var(--warn)}
+.flag .ic{width:20px;height:20px;vertical-align:-5px}
+.kpi-top{display:flex;align-items:center;gap:8px}
+.kpi-top .ic{width:24px;height:24px;color:var(--muted)}
+.kpi a.src{display:flex;width:fit-content}
+a.chip{text-decoration:none}
+a.chip:hover,a.chip:focus-visible{text-decoration:underline}
+h3 .ic{margin-right:4px}
+
+/* ===== Ссылки на доказательства: у каждой цифры и вывода — путь к данным ===== */
+a.src{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:4px 0;font-size:13px;font-weight:600;line-height:1.3;color:var(--accent-ink);text-decoration:none}
+a.src:hover,a.src:focus-visible{text-decoration:underline}
+.sig a.src,.kpi a.src{margin-top:8px}
+.quote footer a{color:var(--accent-ink);white-space:nowrap}
+:target,details.more[id]{scroll-margin-top:16px}
+details.more:target>summary{text-decoration:underline}
+.sources{list-style:none;margin:0;padding:0}
+.sources li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.45}
+.sources li:last-child{border-bottom:0}
+.sources li .ic{color:var(--muted);margin-top:1px}
+.sources small{display:block;font-size:13px;color:var(--muted)}
+
+/* Шкала звёзд: заливка — clipPath по доле из 5 */
+.rates{list-style:none;margin:14px 0 0;padding:0}
+.rates li{display:grid;grid-template-columns:minmax(0,1fr) 104px 44px;align-items:center;gap:10px;padding:7px 0}
+.rates li+li{border-top:1px solid var(--line)}
+.rates .r-name{font-size:14.5px;line-height:1.35}
+.rates .r-name small{display:block;font-size:12.5px;color:var(--muted)}
+.rates svg{display:block;width:104px;height:auto}
+.rates .r-v{font-size:18px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.st-empty{fill:none;stroke:var(--axis);stroke-width:1.4;stroke-linejoin:round}
+
+/* Схема мест (без масштаба): точки — ссылки на карточки */
+.map-fig svg{display:block;width:100%;max-width:480px;height:auto}
+.map-bg{fill:var(--surface);stroke:var(--line);stroke-width:1}
+.map-road{stroke:var(--surface-2);stroke-width:8;fill:none;stroke-linecap:round}
+.map-pin a:focus-visible text{text-decoration:underline}
+
+.foot{margin-top:48px;font-size:13px;color:var(--muted)}
+@media (min-width:700px){h1{font-size:32px}.page{padding-top:40px}}
+@media print{body{background:#fff}.card,.kpi,.side,.sig{break-inside:avoid}details.more{display:block}}
+
+/* списки-карточки */
+ol.items,ul.voices{list-style:none;margin:0;padding:0}
+ol.items>li,ul.voices>li{padding:12px 0;border-top:1px solid var(--line)}
+ol.items>li:first-child,ul.voices>li:first-child{border-top:0;padding-top:4px}
+ol.items h3,ul.voices h3{font-size:16px}
+ul.voices h3 small{font-weight:400;font-size:13px;color:var(--muted)}
+ol.items .detail,ul.voices .detail{margin-top:5px}
+.card h3+.detail{margin-top:5px}
+table td,table th{overflow-wrap:anywhere}
+i[title]{text-decoration:underline dotted;cursor:help}
+</style>
+</head>
+<body>
+<svg class="sprite" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5"/><path d="M12 17.4v.1"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8 5.7-5.8"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
+  <symbol id="i-review" viewBox="0 0 24 24"><path d="M4 5h16v11H9.5L4 20z"/><path d="M8 9h8M8 12.5h5"/></symbol>
+  <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2.2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M16 14.1c2.3.1 3.9 1.6 4.5 4.4"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
+  <symbol id="i-source" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/></symbol>
+  <symbol id="i-todo" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.3 1.3L7.3 4.8M3.5 12l1.3 1.3 2.5-2.5M3.5 18l1.3 1.3 2.5-2.5"/></symbol>
+</svg>
+<main class="page">
+
+<header>
+  <div class="kicker">Исследование · Библия и пророческая линия</div>
+  <h1>Золото в Библии</h1>
+  <div class="meta">
+    <span class="chip">2026-12-06</span>
+    <span class="chip">Источники: словари, комментарии, видео, книги</span>
+    <span class="chip">Упор на англоязычные</span>
+  </div>
+  <p class="lede">Золото в Писании — <em>святыня и слава, вера, очищенная огнём, ценность ниже Слова — и идол</em>; пророческая линия о «золотой славе» держится на опыте и толковании, прямого стиха у неё нет.</p>
+</header>
+
+<section class="block" aria-labelledby="h-tldr">
+  <div class="block-head"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span><h2 id="h-tldr">Главное за 10 секунд</h2></div>
+  <div class="tldr">
+    <article class="sig good">
+      <span class="flag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg> 🟢 Надёжно</span>
+      <span class="sig-num">4 темы</span>
+      <p class="thesis">По тексту золото значит: святыня и слава, вера после огня, мерило ценности ниже Слова, идол.</p>
+      <p class="detail">Словари и комментарии открыты · собрано 2026-12-06. Не каждый автор говорит обо всех четырёх.</p>
+      <a class="src" href="#d-s1"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> откуда вывод</a>
+    </article>
+    <article class="sig warn">
+      <span class="flag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> 🟠 Внимание</span>
+      <span class="sig-num">0 стихов</span>
+      <p class="thesis">У «золотой пыли» нет прямого стиха — это признают и сторонники, и критики.</p>
+      <p class="detail">Ранний эпизод в нашей выборке — лагерь Рут Уорд Хефлин, 1998–2000. Год начала спорный (1997 или 1998).</p>
+      <a class="src" href="#d-s4"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> откуда вывод</a>
+    </article>
+    <article class="sig bad">
+      <span class="flag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg> 🔴 Не проверено</span>
+      <span class="sig-num">0 анализов</span>
+      <p class="thesis">Ни один лабораторный анализ пыли не открыт: обе стороны пересказывают.</p>
+      <p class="detail">«Пластиковая плёнка», «блёстки», «сотовая форма» — всё со слов третьих лиц.</p>
+      <a class="src" href="#d-s5"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> откуда вывод</a>
+    </article>
+  </div>
+</section>
+
+<section class="block" aria-label="Сколько смотрели">
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-review"/></svg><div class="kpi-v">89</div></div><div class="kpi-l">поисков: видео, книги, пророки</div><a class="src" href="#src"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> источники</a></div>
+    <div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-time"/></svg><div class="kpi-v">22</div></div><div class="kpi-l">видео с прочитанными субтитрами</div><a class="src" href="#src"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> источники</a></div>
+    <div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg><div class="kpi-v">20</div></div><div class="kpi-l">книг в таблице, 6 есть на русском</div><a class="src" href="#d-s3"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> книги</a></div>
+    <div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg><div class="kpi-v">10</div></div><div class="kpi-l">еврейских и греческих слов для «золота»</div><a class="src" href="#d-s1"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> слова</a></div>
+    <div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg><div class="kpi-v">7 / 8</div></div><div class="kpi-l">цитат подтверждено по источнику; 1 — по выдаче</div><span class="delta flat">● поправок, меняющих вывод, нет</span><a class="src" href="#src"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> метод</a></div>
+    <div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div class="kpi-v">40</div></div><div class="kpi-l">веб-страниц и PDF открыто</div><a class="src" href="#src"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> источники</a></div>
+  </div>
+</section>
+
+<!-- 01 -->
+<section class="block" aria-labelledby="h-s1">
+  <div class="block-head"><span class="block-no">01</span><span class="ic-box good"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg></span><h2 id="h-s1">По тексту золото значит четыре вещи — и каждая держится на стихах</h2></div>
+  <div class="card">
+    <p class="what">Что повторяется у иудейских источников, отцов церкви, комментаторов XIX века, баптистов, харизматов и пророческих служителей</p>
+    <ol class="items">
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg> Святыня — знак присутствия и славы Бога</h3><p class="detail">Скиния и храм обложены золотом (Исх 25:11; 3 Цар 6:20–22), небесный город — «чистое золото, как прозрачное стекло» (Откр 21:18, 21). Золотая обшивка — факт текста; «золото = присутствие Бога» — уже толкование, хоть и общее.</p>
+        <p class="detail"><a href="https://biblehub.com/hebrew/2091.htm" target="_blank" rel="noopener">Словарь H2091 ↗</a> · <a href="https://biblehub.com/commentaries/revelation/21-18.htm" target="_blank" rel="noopener">Элликотт, Откр 21:18 ↗</a> · <a href="https://youtu.be/blITM6oqFp0?t=24" target="_blank" rel="noopener">Джин Ким 0:24 ↗</a> · <a href="https://www.youtube.com/watch?v=mQJNiZdHpBU&amp;t=4722s" target="_blank" rel="noopener">Миллсы 78:42 ↗</a></p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg> Вера, очищенная огнём испытаний</h3><p class="detail">Иов 23:10, Зах 13:9, Мал 3:3, 1 Пет 1:7, Откр 3:18. Опорный глагол — <i title="еврейский глагол: плавить, очищать металл">цараф</i> «плавить, очищать» (33 раза).</p>
+        <p class="detail"><a href="https://biblehub.com/hebrew/6884.htm" target="_blank" rel="noopener">Словарь H6884 ↗</a> · <a href="https://biblehub.com/commentaries/malachi/3-3.htm" target="_blank" rel="noopener">Элликотт, Мал 3:3 ↗</a> · <a href="https://youtu.be/iGtdT3M3VlE?t=46" target="_blank" rel="noopener">Роб Лигуори 0:46 ↗</a> · <a href="https://www.youtube.com/watch?v=mQJNiZdHpBU&amp;t=5054s" target="_blank" rel="noopener">Миллсы 84:14 ↗</a></p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg> Мерило ценности, которое Слово и мудрость превосходят</h3><p class="detail">Пс 19:10, Притч 3:14, 8:10, 16:16 — здесь стоят поэтические слова <i title="паз — очищенное золото">паз</i> и <i title="харуц — золото; также «прилежный»">харуц</i>.</p>
+        <p class="detail"><a href="https://biblehub.com/hebrew/6337.htm" target="_blank" rel="noopener">H6337 ↗</a> · <a href="https://biblehub.com/hebrew/2742.htm" target="_blank" rel="noopener">H2742 ↗</a></p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg> Обратная сторона — идол и опора на богатство</h3><p class="detail">Золотой телец (Исх 32), «золото ваше и серебро изоржавело» (Иак 5:3), «серебро и золото не спасут» (Иез 7:19).</p>
+        <p class="detail"><a href="https://youtu.be/wLGTKKZLRNI?t=446" target="_blank" rel="noopener">A Cup Of Life 7:26 ↗</a>: «it wasn't the fact that it was a Golden Calf it was a fact that they were worshiping something other than God».</p></li>
+    </ol>
+    <p class="detail" style="margin-top:14px">Дальше — толкования одной традиции: «золото = божественная природа» (типологи скинии), «золото волхвов = царь» (отцы церкви; Элликотт оговаривает, что евангелист мог этого не иметь в виду), «золото создано ради храма» (мидраш), «золото — деньги Бога» (Арайоми, Киси), «золотая пыль — видимая слава» (Хефлин, Миллс, Bethel).</p>
+    <details class="more" id="d-s1"><summary>Слова для «золота» и ключевые стихи</summary>
+      <p class="detail">Счёт — по словарю Стронга и NAS Exhaustive Concordance (BibleHub), страницы открыты 2026-12-06. Сумма около 455 употреблений — арифметика по разным словарным счётам, не конкорданс целиком. В видео цифры расходятся: «около 400 раз» и «золото и серебро — более 700»; счёт зависит от перевода.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Слово</th><th class="n">Раз</th><th>Значение · где</th></tr></thead><tbody>
+        <tr><td><a href="https://biblehub.com/hebrew/2091.htm" target="_blank" rel="noopener">захав H2091 ↗</a></td><td class="n">389</td><td>основное слово «золото»; корень «мерцать»; в основном скиния и храм</td></tr>
+        <tr><td><a href="https://biblehub.com/hebrew/6337.htm" target="_blank" rel="noopener">паз H6337 ↗</a></td><td class="n">9</td><td>чистое золото; Пс 19:10, Иов 28:17, Песн 5:15</td></tr>
+        <tr><td><a href="https://biblehub.com/hebrew/3800.htm" target="_blank" rel="noopener">кетем H3800 ↗</a></td><td class="n">9</td><td>золото (поэтич.); Иов 28:16, Плач 4:1</td></tr>
+        <tr><td><a href="https://biblehub.com/hebrew/2742.htm" target="_blank" rel="noopener">харуц H2742 ↗</a></td><td class="n">18</td><td>золото в 6 местах; Пс 68:13, Притч 3:14, 16:16</td></tr>
+        <tr><td><a href="https://biblehub.com/hebrew/5458.htm" target="_blank" rel="noopener">сегор H5458 ↗</a></td><td class="n">2</td><td>«замкнутое», сокровищница; Иов 28:15</td></tr>
+        <tr><td><a href="https://biblehub.com/hebrew/1220.htm" target="_blank" rel="noopener">бецер H1220 ↗</a></td><td class="n">2</td><td>руда, золото-сырец; Иов 22:24–25</td></tr>
+        <tr><td><a href="https://biblehub.com/hebrew/6884.htm" target="_blank" rel="noopener">цараф H6884 ↗</a></td><td class="n">33</td><td>глагол «плавить, очищать»; Мал 3:3, Зах 13:9</td></tr>
+        <tr><td><a href="https://biblehub.com/greek/5557.htm" target="_blank" rel="noopener">хрисос G5557 ↗</a></td><td class="n">10</td><td>золото; дары волхвов Мф 2:11; Иак 5:3</td></tr>
+        <tr><td><a href="https://biblehub.com/greek/5553.htm" target="_blank" rel="noopener">хрисион G5553 ↗</a></td><td class="n">12</td><td>кусок золота; 1 Пет 1:7, Откр 3:18, 21:18</td></tr>
+        <tr><td><a href="https://biblehub.com/greek/5552.htm" target="_blank" rel="noopener">хрисус G5552 ↗</a></td><td class="n">18</td><td>золотой (прил.); Евр 9:4, Откр 1:12</td></tr>
+      </tbody></table></div>
+      <p class="detail"><b>Еврейская традиция.</b> Рав Хисда: «There are seven types of gold mentioned in the Bible» (<a href="https://www.sefaria.org/Yoma.44b" target="_blank" rel="noopener">Йома 44b ↗</a>). Мидраш: «The world was not fit to utilize gold. Why was it created? For the Tabernacle and for the Temple» (<a href="https://www.sefaria.org/Shemot_Rabbah.35.1" target="_blank" rel="noopener">Шемот Рабба 35:1 ↗</a>) — толкование одной традиции, не Писание.</p>
+      <p class="detail"><b>Как читать стихи:</b> общепринятое (комментаторы разных традиций) и толкование одной традиции — разные вещи.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Стих</th><th>Общепринятое</th><th>Толкование традиции</th></tr></thead><tbody>
+        <tr><td>Исх 25:11; 40:34–35</td><td>ковчег обложен чистым золотом; слава наполнила скинию</td><td>«золото = слава» (Миллсы); «дерево в золоте = человек в Божьем» (Олфорд, Уитнесс Ли)</td></tr>
+        <tr><td>Пс 68:13</td><td>образ голубки, перья — жёлтым золотом</td><td>«перья и золотая пыль — знаки славы» (Миллсы)</td></tr>
+        <tr><td>Агг 2:8</td><td>богатства мира в распоряжении Бога (<a href="https://biblehub.com/commentaries/haggai/2-8.htm" target="_blank" rel="noopener">комментарии ↗</a>)</td><td>«покупай золото» (Арайоми); «сей в служение» (Шаповал)</td></tr>
+        <tr><td>Мф 2:11</td><td>Элликотт: евангелист «не обязательно» имел в виду царскую власть (<a href="https://biblehub.com/commentaries/matthew/2-11.htm" target="_blank" rel="noopener">↗</a>)</td><td>«золото = царь» — отеческое толкование</td></tr>
+        <tr><td>Откр 3:18</td><td>золото — подлинная испытанная вера; «купить» — оставить самодовольство (<a href="https://biblehub.com/commentaries/revelation/3-18.htm" target="_blank" rel="noopener">↗</a>)</td><td>«цена ученичества» (Лигуори); платная школа (Шаповал)</td></tr>
+        <tr><td>Исх 32:20</td><td>телец истёрт в прах — золото как идол</td><td>«пыль — образ разрушенного идола» (критика; страница не открылась)</td></tr>
+      </tbody></table></div>
+    </details>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="block" aria-labelledby="h-s2">
+  <div class="block-head"><span class="block-no">02</span><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-time"/></svg></span><h2 id="h-s2">Пять видео: сначала текст, потом пророки, потом спор о пыли</h2></div>
+  <div class="card">
+    <p class="what">Порядок просмотра; таймкоды — по автосубтитрам, слова местами искажены</p>
+    <ol class="items">
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-time"/></svg> <a href="https://youtu.be/blITM6oqFp0" target="_blank" rel="noopener">Джин Ким — «Deep Bible Study on Gold» ↗</a></h3><p class="detail">2021-09-28 · 1:01:00 · 67 тыс. Час разбора стихов без харизматического угла: золото — божество и святость, серебро — искупление, испытание огнём. Сам оговаривает домыслы.</p><p class="detail"><a href="https://youtu.be/blITM6oqFp0?t=24" target="_blank" rel="noopener">0:24</a> · <a href="https://youtu.be/blITM6oqFp0?t=89" target="_blank" rel="noopener">1:29 Откр 21</a> · <a href="https://youtu.be/blITM6oqFp0?t=365" target="_blank" rel="noopener">6:05 1 Пет 1:7</a> · <a href="https://youtu.be/blITM6oqFp0?t=2900" target="_blank" rel="noopener">48:20</a></p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-time"/></svg> <a href="https://youtu.be/iGtdT3M3VlE" target="_blank" rel="noopener">Роб Лигуори — Откр 3:18 «купи у Меня золото» ↗</a></h3><p class="detail">2025-10-11 · 17:40 · 33 тыс. Коротко и стих за стихом по линии «очищенного золота».</p><p class="detail"><a href="https://youtu.be/iGtdT3M3VlE?t=46" target="_blank" rel="noopener">0:46</a> · <a href="https://youtu.be/iGtdT3M3VlE?t=68" target="_blank" rel="noopener">1:08 стихи подряд</a> · <a href="https://youtu.be/iGtdT3M3VlE?t=482" target="_blank" rel="noopener">8:02 «купить»</a></p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-time"/></svg> <a href="https://www.youtube.com/watch?v=mQJNiZdHpBU" target="_blank" rel="noopener">Джошуа и Джанет Миллс — «Angel Feathers &amp; Gold Dust» ↗</a></h3><p class="detail">2025-07-23 · 1:45:23. Самый подробный разбор «что золото значит по Библии» от пророческого служителя; сами ставят вопрос «где пыль в Библии?». Главное — с 78:37.</p><p class="detail"><a href="https://www.youtube.com/watch?v=mQJNiZdHpBU&amp;t=251s" target="_blank" rel="noopener">4:11 вопрос</a> · <a href="https://www.youtube.com/watch?v=mQJNiZdHpBU&amp;t=2064s" target="_blank" rel="noopener">34:24 Пс 68:13</a> · <a href="https://www.youtube.com/watch?v=mQJNiZdHpBU&amp;t=4717s" target="_blank" rel="noopener">78:37</a></p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-time"/></svg> <a href="https://youtu.be/VsvgER_mmoQ" target="_blank" rel="noopener">Рут Уорд Хефлин — «Golden Glory», 1999-11-26 ↗</a></h3><p class="detail">2:34:45. Первоисточник пророческой линии «золотой славы» — год выхода её книги. Речь с 53:00; на стихи о золоте не ссылается.</p><p class="detail"><a href="https://youtu.be/VsvgER_mmoQ?t=3180" target="_blank" rel="noopener">53:00</a> · <a href="https://youtu.be/VsvgER_mmoQ?t=4309" target="_blank" rel="noopener">1:11:49 критики</a> · <a href="https://youtu.be/VsvgER_mmoQ?t=4696" target="_blank" rel="noopener">1:18:16 сон о пыли</a></p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-time"/></svg> <a href="https://youtu.be/t5Z4XjqDSuQ" target="_blank" rel="noopener">Leaving the Message — «Bethel's Gold Dust» ↗</a></h3><p class="detail">2025-12-08 · 1:01:20 · 11,8 тыс. Критика изнутри (ведущий вырос в IHOPKC) — вторая сторона. Источники анализа не названы. Пара — взгляд Bethel изнутри: <a href="https://youtu.be/fFO9d61ynBI" target="_blank" rel="noopener">«Glory Clouds and Gold Dust» (2021) ↗</a>.</p><p class="detail"><a href="https://youtu.be/t5Z4XjqDSuQ?t=1167" target="_blank" rel="noopener">19:27 ювелиры</a> · <a href="https://youtu.be/t5Z4XjqDSuQ?t=1375" target="_blank" rel="noopener">22:55 Мачадо</a></p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="block" aria-labelledby="h-s3">
+  <div class="block-head"><span class="block-no">03</span><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg></span><h2 id="h-s3">Отдельной книги о значении металла не нашли; на русском из пяти — одна</h2></div>
+  <div class="card">
+    <p class="what">Пять книг для начала; смысл раскрывают словари и книги о скинии (поиск неполный)</p>
+    <ol class="items">
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> Кевин Коннер — «Толкование символов и прообразов»</h3><p class="detail">1980/1992; <b>на русском</b> — «Варух», 2013 (<a href="https://www.ozon.ru/context/detail/id/31066445/" target="_blank" rel="noopener">Ozon ↗</a>). Пятидесятнический пастор и типолог; в таблице символов скинии золото стоит рядом со «Славой Господа» — по выдаче, строку проверка не подтвердила.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> «Dictionary of Biblical Imagery» — Райкен, Уилхойт, Лонгман III</h3><p class="detail">IVP, 1998; на русском не найдено. Учёный словарь образов: «gold was the most precious of metals…» (<a href="http://books.google.com/books?id=QBwdDQAAQBAJ&amp;pg=PA557" target="_blank" rel="noopener">с. 557 ↗</a>, по выдаче). Опора без харизматического угла.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> Рут Уорд Хефлин — «Golden Glory»</h3><p class="detail">McDougal, 2000; на русском нет. Единственная найденная книга пророческого автора целиком о «золоте» — но о знамении (пыль), а не о значении металла. По-русски есть «Речная слава», <a href="https://www.imbf.org/obuchenie-knigi/ruf-heflin-rechnaya-slava-16-chudesa-znameniya-reke.html" target="_blank" rel="noopener">гл. 16 ↗</a> — о золотой пыли.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> Стивен Олфорд — «The Tabernacle: Camping with God»</h3><p class="detail">Loizeaux, 1971; на русском не найдено. Скиния: «in the pure gold His perfect divinity» (по выдаче).</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> Томпсон и Бил — «The Divinity Code»</h3><p class="detail">2008; на русском не найдено. Пророческий словарь снов: 11 значений золота (1 Пет 1:7, Ис 60:9). Цитата из неофициальной копии — сверить по купленной книге.</p></li>
+    </ol>
+    <details class="more" id="d-s3"><summary>Все 20 книг и пометки об авторах</summary>
+      <div class="tbl-wrap"><table><thead><tr><th>Автор · книга</th><th>На русском</th></tr></thead><tbody>
+        <tr><td>Хефлин — Golden Glory (2000)</td><td>нет</td></tr>
+        <tr><td>Хефлин — «Речная слава» (2003)</td><td>да, <a href="https://www.imbf.org/obuchenie-knigi/ruf-heflin-rechnaya-slava-16-chudesa-znameniya-reke.html" target="_blank" rel="noopener">гл. 16 ↗</a></td></tr>
+        <tr><td>Хефлин — «Слава» (1996)</td><td>да, <a href="https://www.imbf.org/obuchenie-knigi/slava-ruf-heflin.html" target="_blank" rel="noopener">imbf ↗</a></td></tr>
+        <tr><td>Херцог — Mysteries of the Glory Unveiled (2008): пыль, «золотой дождь»</td><td>не искали</td></tr>
+        <tr><td>Миллс — <a href="https://books.google.com/books/about/Moving_in_Glory_Realms.html?id=8p9VDwAAQBAJ" target="_blank" rel="noopener">Moving in Glory Realms ↗</a> (2018)</td><td>не искали</td></tr>
+        <tr><td>Миллс — Creative Glory (2022)</td><td>не искали</td></tr>
+        <tr><td>Томпсон, Бил — <a href="https://www.amazon.com/Divinity-Code-Understanding-Dreams-Visions/dp/0768440904" target="_blank" rel="noopener">The Divinity Code ↗</a> (2008)</td><td>не найдено</td></tr>
+        <tr><td>Миллиган — Understanding the Dreams You Dream (2005)</td><td>не проверено</td></tr>
+        <tr><td>Брэтит — <a href="https://store.gloryofzion.org/products/a-z-dream-symbology-dictionary" target="_blank" rel="noopener">A to Z Dream Symbology Dictionary ↗</a> (2015)</td><td>нет</td></tr>
+        <tr><td>Райкен и др. — Dictionary of Biblical Imagery (1998)</td><td>не найдено</td></tr>
+        <tr><td>Стронг / Brown-Driver-Briggs — <a href="https://biblehub.com/hebrew/2091.htm" target="_blank" rel="noopener">zahab H2091 ↗</a></td><td>Стронг — в русских сервисах (не проверяли)</td></tr>
+        <tr><td>TWOT; TDOT т. IV (словари)</td><td>нет</td></tr>
+        <tr><td>У. Смит (ред.) — A Dictionary of the Bible (1863)</td><td>нет</td></tr>
+        <tr><td>Р. Уотсон — A Biblical and Theological Dictionary (1831)</td><td>нет</td></tr>
+        <tr><td>Олфорд — The Tabernacle: Camping with God (1971)</td><td>не найдено</td></tr>
+        <tr><td>Коннер — <a href="https://books.google.com/books/about/Interpreting_the_Symbols_and_Types.html?id=j_ieawyAcUMC" target="_blank" rel="noopener">Interpreting the Symbols and Types ↗</a></td><td>да («Варух», 2013)</td></tr>
+        <tr><td>Уитнесс Ли — «Духовное применение скинии»</td><td>да, <a href="https://mybible.ws/vse-knigi-sluzheniya-Uitness-Li-i-Vochman-Ni/kniga-duhovnoe-primenenie-skinii-Uitness-Li-chitat-onlayn/8/" target="_blank" rel="noopener">mybible.ws ↗</a></td></tr>
+        <tr><td>«Скиния: её тени лучших жертв», <a href="https://www.thewt.org/skiniya-ee-teni-luchshikh-zhertv/glava-1-obraznaya-skiniya" target="_blank" rel="noopener">гл. 1 ↗</a> (автор на сайте не назван)</td><td>да</td></tr>
+        <tr><td>Мэлони (сост.) — Ladies of Gold, т. 1–3: не о металле</td><td>т. 1 — да</td></tr>
+        <tr><td>Ханеграафф — <a href="https://goodreads.com/book/show/2645151-counterfeit-revival" target="_blank" rel="noopener">Counterfeit Revival ↗</a> (1997, критика)</td><td>не проверено</td></tr>
+      </tbody></table></div>
+      <p class="detail"><b>Знать до чтения.</b> Страница thewt.org — автор не указан; по названию это, вероятно, Ч. Т. Рассел (основатель «Исследователей Библии», от которых пошли Свидетели Иеговы) — предположение, не проверено. </p>
+      <p class="detail">Уитнесс Ли — основатель движения «поместных церквей», его книги выпускает издательство самого движения. Ханеграафф — профессиональный критик движений; Christianity Today в 1997 году назвала его книгу «misleading, simplistic». </p>
+      <p class="detail">Мотив авторов — факт рядом, доверия не снижает: Херцог продаёт видео конференций, Томпсон и Бил — книгу и обучение, словарь Брэтит продаётся в магазине Glory of Zion.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="block" aria-labelledby="h-s4">
+  <div class="block-head"><span class="block-no">04</span><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg></span><h2 id="h-s4">Пророческие голоса идут тремя линиями: слава, очищение, деньги</h2></div>
+  <div class="card">
+    <p class="what">Только то, что найдено с цитатой, ссылкой и датой</p>
+    <ul class="voices">
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Рут Уорд Хефлин <small>· «золотая слава» · 1999</small></h3><p class="detail">«I'm sending the goldust to strengthen my people for what is ahead» — пересказ сна девочки. <a href="https://youtu.be/VsvgER_mmoQ?t=4696" target="_blank" rel="noopener">1:18:16 ↗</a>. Золото в смысле знамения, не металла.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Джошуа и Джанет Миллс <small>· слава + очищение · 2025-07-23</small></h3><p class="detail">«Gold symbolizes the manifested glory of God. His weighty visible presence» (Исх 40:34–35). <a href="https://www.youtube.com/watch?v=mQJNiZdHpBU&amp;t=4722s" target="_blank" rel="noopener">78:42 ↗</a>; «Gold prophetically points to purity that comes through divine testing» — <a href="https://www.youtube.com/watch?v=mQJNiZdHpBU&amp;t=5054s" target="_blank" rel="noopener">84:14 ↗</a>.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Билл Джонсон, Bethel <small>· золотая слава · 2011, 2012</small></h3><p class="detail">«We don't seek for signs, but we don't ignore them, either». <a href="https://youtu.be/lvJMPccZR2Y?t=33" target="_blank" rel="noopener">0:33 ↗</a>.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Боб Джонс <small>· золотое время · 1998?, 2008-11-02</small></h3><p class="detail">Видение «золотые часы Иакова»: «It is a golden time for the body of Christ». <a href="https://www.northwestprophetic.com/2008/12/shepherds-rod-2009-bob-jones.html" target="_blank" rel="noopener">Northwest Prophetic ↗</a>.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Ким Клемент <small>· золото как деньги · 2005, 2008, 2014</small></h3><p class="detail">«Keep your eye on the gold. Keep your eye on that one substance». <a href="https://www.identitynetwork.net/apps/articles/default.asp?articleid=37461" target="_blank" rel="noopener">2005-05-22 ↗</a>; транскрипт с критикой — <a href="https://theologylighthouse.substack.com/p/a-new-look-at-an-old-kim-clement" target="_blank" rel="noopener">2026-08-22 ↗</a>.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Трой Брюэр <small>· типология и числа · 2019-04-19</small></h3><p class="detail">«gold represents the divine nature of God revealed»; «79 is the atomic number of gold». <a href="https://youtu.be/W_c7Dw-5JDI?t=115" target="_blank" rel="noopener">1:55 ↗</a>.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Томи Арайоми <small>· золото как деньги · 2026-07-17</small></h3><p class="detail">«Gold is God's money. It's why he said, "I'm the Lord. The silver is mine and the gold is mine."» <a href="https://youtu.be/5Rw_095aQxw?t=2852" target="_blank" rel="noopener">47:32 ↗</a>.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Гэри Киси <small>· золото как деньги · 2025-12-12</small></h3><p class="detail">Пс 105:37: «Silver and gold was the platform, the foundation of this new nation of Israel». <a href="https://youtu.be/zo9t0aMuqkc?t=67" target="_blank" rel="noopener">1:07 ↗</a>.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Эндрю Уэйлен, ElijahList <small>· очищение · 2025-04-05</small></h3><p class="detail">На Мал 3:3: «God has appointed a time, right now, for his cleansing fire to purify us». <a href="https://www.elijahlist.com/words/display_word.html?ID=32393" target="_blank" rel="noopener">Слово ↗</a>.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Тодд Бентли <small>· видение · 2026-11-20</small></h3><p class="detail">«the river flowed into a land that was called gold with precious gemstones» (Быт 2). <a href="https://x.com/IamToddBentley/status/2123516975318188282" target="_blank" rel="noopener">Пост ↗</a>. Спорная фигура (скандал 2008 года).</p></li>
+    </ul>
+    <p class="detail" style="margin-top:12px"><b>Кого из списка авторов, которым доверяем, нашли.</b> Андрей Шаповал — Агг 2:6–9: серебро и золото к будущему пробуждению (<a href="https://youtu.be/T1Df-rrUTEY?t=3799" target="_blank" rel="noopener">1:03:19 ↗</a>, 2023-07-05); Откр 3:18 «купи у Меня золото» — к платной школе (<a href="https://youtu.be/QG8vk-6Slk0?t=1537" target="_blank" rel="noopener">25:37 ↗</a>, 2025-10-22). </p>
+    <p class="detail">Томи и Тоби Арайоми и Гэри Киси — золото как деньги. Дэн Ромер — «серебро и золото принадлежат Богу» (<a href="https://youtu.be/-ApGtvtj-ok?t=375" target="_blank" rel="noopener">6:15 ↗</a>). Стелла Иммануэль, Энди Мейсон, Alwyn Uys — о золоте ничего. О «золотой славе» и пыли из этого списка не говорит никто.</p>
+    <details class="more" id="d-s4"><summary>Что ещё найдено и что не подтверждено</summary>
+      <p class="detail">Книга Хефлин <i title="«Золотая слава» — книга Рут Хефлин, 2000">Golden Glory</i> (по докладу Р. Смита): «The gold is the lure God is using to bring in the lost» (с. 223); пыль, масло и золотые зубы — «signs that follow us and confirm God's presence». </p>
+      <p class="detail">Крис Валлоттон (Bethel): «I do think feathers and gold dust qualify as "wonders"» — по выдаче, страница не открыта, не сверено. Джон Пол Джексон — только вторичный пересказ. Пэтти Кинг и Джефф Янсен — записи собраний без слов о смысле. Ким Клемент «Gold in the Fire» — в субтитрах после 3:37 о золоте ничего.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="block" aria-labelledby="h-s5">
+  <div class="block-head"><span class="block-no">05</span><span class="ic-box bad"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg></span><h2 id="h-s5">О «золотой пыли» спорят десять против пяти — и никто не открыл анализ</h2></div>
+  <div class="card">
+    <p class="what">Источники по позиции, найденные и сведённые 2026-12-06: за — 5, посередине — 1, против — 10</p>
+    <ul class="hbars">
+      <li><div class="bar-top"><span class="bar-name">Против</span><span class="bar-v t-bad">10</span></div><div class="track"><span class="fill bad" style="width:100%"></span></div></li>
+      <li><div class="bar-top"><span class="bar-name">За</span><span class="bar-v">5</span></div><div class="track"><span class="fill" style="width:50%"></span></div></li>
+      <li><div class="bar-top"><span class="bar-name">Посередине</span><span class="bar-v">1</span></div><div class="track"><span class="fill n" style="width:10%"></span></div></li>
+    </ul>
+    <p class="detail" style="margin-top:10px">Это число источников в нашей выборке, а не доля верующих или оценка правоты.</p>
+
+    <h3 style="margin-top:18px"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> Три вопроса — отдельно</h3>
+    <ol class="items">
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> Что говорит текст</h3><p class="detail">Прямого стиха о золотой пыли нет — признают обе стороны (<a href="https://www.biblehub.com/q/what_does_gold_dust_in_church_mean.htm" target="_blank" rel="noopener">BibleHub, раздел вопросов ↗</a>: «no direct Biblical mention»). Это не доказывает ни «за», ни «против». Миллсы сами ставят вопрос (<a href="https://www.youtube.com/watch?v=mQJNiZdHpBU&amp;t=251s" target="_blank" rel="noopener">4:11 ↗</a>) и отвечают через Ин 21:25 и Пс 68:13; критики: знамения проверяются Писанием и плодом (Ис 6, Рим 8:9–10).</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> Что произошло</h3><p class="detail">Свидетельства очевидцев. Учёный Роберт Смит видел пыль сам в 1998 году.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> Откуда это</h3><p class="detail">Вера свидетелей против анализов в пересказе. Первоисточника лабораторного анализа нет ни у одной стороны; подкаст 2025 года повторяет историю 1999 года — это не независимое подтверждение.</p></li>
+    </ol>
+
+    <h3 style="margin-top:18px"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> За</h3>
+    <ul class="limits">
+      <li>Хефлин: пыль — знамение, «приманка» для неверующих; состав не важен (1999, книга 2000).</li>
+      <li>Билл Джонсон: «не ищем знамений, но и не игнорируем» (<a href="https://youtu.be/lvJMPccZR2Y?t=33" target="_blank" rel="noopener">2011 ↗</a>).</li>
+      <li>Миллсы: Пёрдью нашёл «сотовую форму» — их слова, ссылки на отчёт нет (<a href="https://www.youtube.com/watch?v=mQJNiZdHpBU&amp;t=5414s" target="_blank" rel="noopener">90:14 ↗</a>).</li>
+    </ul>
+    <h3 style="margin-top:14px"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> Посередине</h3>
+    <ul class="limits">
+      <li>Роберт Смит (St. Stephen's University), сам видел пыль: «gold dust or glory dust is nothing on its own, but only as it indicates the glory of the presence of God»; «If the focus comes to be primarily on the gifts rather than the Giver, there is something wrong» (<a href="http://www.epcra.ch/2001-leuven.html?file=files%2Fnew_documents%2Fsmith_2001.pdf&amp;cid=89" target="_blank" rel="noopener">доклад 2001 ↗</a>).</li>
+    </ul>
+    <h3 style="margin-top:14px"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> Против</h3>
+    <ul class="limits">
+      <li>Charisma News, 1999-09-08: анализ пыли с головы Сильвании Мачадо — «a type of plastic film» (пересказ у Смита; Хефлин и после этого поддерживала Мачадо).</li>
+      <li>Leaving the Message, 2025: пыль Bethel носили ювелирам — «nope this is just glitter» (<a href="https://youtu.be/t5Z4XjqDSuQ?t=1167" target="_blank" rel="noopener">19:27 ↗</a>); ведущие не назвали, кто и когда делал анализ.</li>
+      <li><a href="https://www.christianitytoday.com/2016/04/cover-story-inside-popular-controversial-bethel-church/" target="_blank" rel="noopener">Christianity Today, 2016 ↗</a>; <a href="https://israelmyglory.org/article/the-shekinah-glory/" target="_blank" rel="noopener">Israel My Glory, 2020 ↗</a>; <a href="https://www.gotquestions.org/Bethel-Church-Redding.html" target="_blank" rel="noopener">GotQuestions ↗</a>.</li>
+    </ul>
+    <details class="more" id="d-s5"><summary>Где спорят о фактах, а не о вере</summary>
+      <p class="detail"><b>Когда началось.</b> Смит: первый случай пыли в Северной Америке — визит Мачадо в лагерь Хефлин в августе 1998. Prophecy Today (по выдаче): приглашение Мачадо в декабре 1997. Расхождение не сверено.</p>
+      <p class="detail"><b>Что показал анализ.</b> Против — Charisma 1999 и подкаст 2025. За — Миллсы. Ни один первоисточник не открыт.</p>
+      <p class="detail"><b>Другие споры.</b> Дары волхвов: «золото = царь» — отеческое толкование. «Золото — деньги Бога»: Арайоми «покупай золото», Гузик — «проблема не в деньгах, а в доверии» (<a href="https://youtu.be/1R_30f6CRzI?t=135" target="_blank" rel="noopener">2:15 ↗</a>). Сколько раз золото в Библии: «около 400» и «700+» в видео против 385–389 для одного слова <i title="захав — основное еврейское слово «золото»">захав</i> по словарям.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="block" aria-labelledby="h-s6">
+  <div class="block-head"><span class="block-no">06</span><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-todo"/></svg></span><h2 id="h-s6">Ещё видео и книги — по желанию и с пометкой</h2></div>
+  <div class="card">
+    <details class="more" style="margin-top:0;border-top:0;padding-top:0"><summary>Ещё 10 видео на английском</summary>
+      <ul class="limits">
+        <li><a href="https://youtu.be/lvJMPccZR2Y" target="_blank" rel="noopener">Glory Cloud Explained ↗</a> — Билл Джонсон, 2011, 3:08, 566 тыс.</li>
+        <li><a href="https://youtu.be/W_c7Dw-5JDI" target="_blank" rel="noopener">79 — «Gold» — Prophetic Numbers ↗</a> — Трой Брюэр, 2019, 3:12.</li>
+        <li><a href="https://youtu.be/KqyFaHmj21c" target="_blank" rel="noopener">Gold ↗</a> — Натаниэль Уршан, типология скинии, 52:31.</li>
+        <li><a href="https://youtu.be/1R_30f6CRzI" target="_blank" rel="noopener">Silver and Gold — Haggai 2:8 ↗</a> — Дэвид Гузик, 2022, 5:58.</li>
+        <li><a href="https://youtu.be/zo9t0aMuqkc" target="_blank" rel="noopener">Gold &amp; Silver Investing ↗</a> — Гэри Киси, 2025, 28:30.</li>
+        <li><a href="https://youtu.be/5Rw_095aQxw" target="_blank" rel="noopener">If You're Not Buying Gold… ↗</a> — Томи Арайоми, 2026, о рынке и долларе, не о символе.</li>
+        <li><a href="https://youtu.be/wLGTKKZLRNI" target="_blank" rel="noopener">Gold in The Bible · Gold Dust Part 2 ↗</a> — частный блог, 2018; опыт и честный разбор.</li>
+        <li><a href="https://youtu.be/UVMTIE6kJ5M" target="_blank" rel="noopener">Gold, Frankincense and Myrrh ↗</a> — дары волхвов, 328 тыс. (чья организация — не проверено).</li>
+        <li><a href="https://youtu.be/vvdsUGtWPMY" target="_blank" rel="noopener">Bob Jones — Liquid Gold Gifts ↗</a> — сон о «жидком золоте» (рассказчик не назван).</li>
+        <li><a href="https://youtu.be/TDPo7YrlHkA" target="_blank" rel="noopener">Biblical Meaning of Gold in Dreams ↗</a> — Джошуа Орекие, 165 тыс. — самое смотримое, но это сонник: после первых минут стихов почти нет.</li>
+      </ul>
+      <p class="detail"><b>Слабое — с пометкой.</b> Kim Clement «Gold In The Fire»: громкое название, о золоте ничего. Silver Slayer — продавец металла. Каналы-сонники с признаками конвейера и «таинственные» кликбейты. Не смотрели, только название и описание: Джон Макартур о Лаодикии (204 тыс.), Свиндолл и Лори, Аллен Парр, Got Questions о дарах волхвов.</p>
+    </details>
+    <details class="more"><summary>Русскоязычные видео (только метаданные, не смотрели)</summary>
+      <p class="detail">Разборов самого слова на русском не нашли; есть проповеди на отдельные стихи.</p>
+      <ul class="limits">
+        <li><a href="https://youtu.be/owzW33PqAZQ" target="_blank" rel="noopener">«Поклонение волхвов (Мф 2:1–12)» ↗</a> — Экзегет.ру, 2026, 30:04, православное толкование.</li>
+        <li><a href="https://youtu.be/Ij4vVyeUQ08" target="_blank" rel="noopener">«Добывать из глубины Св. Библии золото» ↗</a> — 2017, 9:03.</li>
+        <li><a href="https://youtu.be/fM9DjLAOYw8" target="_blank" rel="noopener">«Золото Ахана» ↗</a> — 2022, 19:37, Нав 7: золото как соблазн.</li>
+        <li><a href="https://youtu.be/cCRiqnhQ-Pk" target="_blank" rel="noopener">«Ласковая просьба Бога купить у Него мазь, одежду и золото» ↗</a> — 2024, Откр 3:18.</li>
+        <li><a href="https://youtu.be/vkazmaW574k" target="_blank" rel="noopener">«#231 Золото само пришло» ↗</a> — 2023, о чём — не проверено.</li>
+        <li><a href="https://youtu.be/olD1LGfoYg0" target="_blank" rel="noopener">«Проявления Славы Божьей: …золотая пыль» ↗</a> — 2023, подборка «за».</li>
+        <li><a href="https://youtu.be/Ib6jzBeUasI" target="_blank" rel="noopener">«Золотая пыль проявилась на руках» ↗</a> — 2014, явление на служении.</li>
+        <li><a href="https://youtu.be/Gq7blyP84sA" target="_blank" rel="noopener">«Золотая пыль у харизматов!» ↗</a> — 2014, по названию критика; не проверено.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="block" aria-labelledby="h-s7">
+  <div class="block-head"><span class="block-no">07</span><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg></span><h2 id="h-s7">За кем следить: десять кандидатов, от текста до критики</h2></div>
+  <div class="card">
+    <p class="what">Тема новая, готового списка нет; кандидаты — решать, кого брать</p>
+    <ol class="items">
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Джошуа и Джанет Миллс — International Glory Ministries</h3><p class="detail">Самый подробный пророческий разбор золота; продолжатели линии Хефлин. YouTube.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Джин Ким — REAL Bible Believers</h3><p class="detail">Часовые разборы слова по стихам. YouTube, 478 тыс.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Трой Брюэр — OpenDoor Church</h3><p class="detail">Пророческая символика чисел и материалов. YouTube, 248 тыс.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Дэвид Гузик — Enduring Word</h3><p class="detail">Комментарий стих за стихом — опора без крайностей. YouTube, сайт.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Роб Лигуори</h3><p class="detail">Стих за стихом по Откр 3:18, линия «очищения». YouTube, 107 тыс.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> ElijahList</h3><p class="detail">Пророческие слова об «огне очищения» (Уэйлен, 2025; Мискоу, 2020). Сайт, рассылка.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Bethel — Билл Джонсон</h3><p class="detail">Первоисточник явлений 2011 года. YouTube.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Leaving the Message — Джед и Джон Хартли</h3><p class="detail">Критика изнутри — вторая сторона. YouTube, 33,9 тыс.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Архив Рут Хефлин — канал Jay Hearn</h3><p class="detail">Первоисточник «золотой славы»; новых записей не будет, архив.</p></li>
+      <li><h3><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> Экзегет.ру — протоиерей Олег Стеняев</h3><p class="detail">Православное толкование стихов на русском. YouTube, 804 тыс.</p></li>
+    </ol>
+    <p class="detail" style="margin-top:12px">Томи и Тоби Арайоми, Гэри Киси и Андрей Шаповал уже в списке авторов, которым доверяем, — отдельно заводить не нужно.</p>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-do">
+  <div class="block-head"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-todo"/></svg></span><h2 id="h-do">С чего начать</h2></div>
+  <div class="card">
+    <ol class="actions">
+      <li><p class="thesis">Посмотреть Джина Кима, затем Лигуори.</p><p class="detail">Это значение металла по стихам, без харизматического угла — основа, на которую потом ложатся пророческие толкования.</p></li>
+      <li><p class="thesis">Затем — Миллсов и Хефлин 1999.</p><p class="detail">Пророческая линия «золотой славы» из первых рук; видно, на что она опирается.</p></li>
+      <li><p class="thesis">Критику (Leaving the Message) — последней.</p><p class="detail">Чтобы видеть вторую сторону спора о пыли, а не начинать с него.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-lim">
+  <div class="block-head"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg></span><h2 id="h-lim">Ограничения и не проверено</h2></div>
+  <ul class="limits">
+    <li>Поиск неполный: поиск внутри книг на Google Books закрыт капчей; русские каталоги и NIDOTTE глубоко не искали; Джеймса Голла, Вочмана Ни и комментарий Г. К. Била к Откровению не проверяли.</li>
+    <li>Цитаты из видео — по автосубтитрам, не по звуку: слова местами искажены. Голоса в видео не сверены на слух.</li>
+    <li>Первая из восьми проверенных цитат (Коннер на русском) — «по выдаче»: страница магазина не открылась.</li>
+    <li>Не открыты: статья Charisma News 1999 о Мачадо (только пересказ), страницы Prophecy Today и Cornerstone, цитата Валлоттона, цитата Уэсли на Откр 3:18.</li>
+    <li>Не подтверждено: год первого издания «Golden Glory» и «River Glory»; есть ли в словаре Biblical Imagery отдельная статья «Gold»; точная дословность «Divinity Code»; автор страницы thewt.org; какой именно Натаниэль Уршан; кто рассказчик в видео канала «Bob Jones».</li>
+    <li>Арамейское <i>дехав</i> (Даниил, Ездра) не проверено. Русскоязычные видео — только метаданные.</li>
+    <li>Лабораторный анализ пыли — ни одного первоисточника; закрыть можно только письмом в университет или Миллсам.</li>
+    <li>Instagram не открывали изнутри: поиск через веб дал магазины и ювелиров. X — один пост по теме.</li>
+  </ul>
+</section>
+
+<section class="block" aria-labelledby="h-src" id="src">
+  <div class="block-head"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg></span><h2 id="h-src">Источники и метод</h2></div>
+  <div class="card">
+    <ul class="sources">
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg><div>Уровень исследования: 🟠 (средней глубины)<small>3 исследователя по трём углам — видео, книги, пророки и текст — и общий свод</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg><div>Проверка цитат: 7 из 8 подтверждены по источнику<small>1 — по выдаче поиска; поправлено 3 формулировки; вывод не менялся</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div>Механика цитат: 5 из 5 точные<small>проверены веб-страницы; видео и PDF — по сохранённым копиям, механикой не проверены</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-review"/></svg><div>Второй взгляд — 6 поправок, приняты<small>«все сходятся» заменено на «повторяются темы»; «нет книги» — на «не нашли»; порядок видео — сначала текст, потом пророки, потом пыль; три вопроса о пыли разведены; даты «годно до» — на поводы пересмотра; Голл, Вочман Ни, Бил — в «не проверено»</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-time"/></svg><div>Дата сбора: 2026-12-06<small>видео выходят постоянно; «лучшее» — по прямоте ответа и работе со стихами, не по известности</small></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg><div>Объём: 89 поисков (YouTube 41, веб 30, Google Books 12, X 6), 40 страниц открыто, 22 видео с субтитрами<small>4 направления: веб, YouTube, X — прошли; Instagram — пропуск с причиной</small></div></li>
+    </ul>
+    <details class="more"><summary>Площадки и ссылки на источники</summary>
+      <p class="detail"><b>Текст и словари:</b> <a href="https://biblehub.com/hebrew/2091.htm" target="_blank" rel="noopener">BibleHub — Стронг ↗</a>; комментарии Элликотта и Pulpit (XIX век) к <a href="https://biblehub.com/commentaries/haggai/2-8.htm" target="_blank" rel="noopener">Агг 2:8</a>, <a href="https://biblehub.com/commentaries/malachi/3-3.htm" target="_blank" rel="noopener">Мал 3:3</a>, <a href="https://biblehub.com/commentaries/matthew/2-11.htm" target="_blank" rel="noopener">Мф 2:11</a>, <a href="https://biblehub.com/commentaries/1_peter/1-7.htm" target="_blank" rel="noopener">1 Пет 1:7</a>, <a href="https://biblehub.com/commentaries/revelation/3-18.htm" target="_blank" rel="noopener">Откр 3:18</a>, <a href="https://biblehub.com/commentaries/revelation/21-18.htm" target="_blank" rel="noopener">Откр 21:18</a>; Sefaria — <a href="https://www.sefaria.org/Yoma.44b" target="_blank" rel="noopener">Йома 44b</a>, <a href="https://www.sefaria.org/Shemot_Rabbah.35.1" target="_blank" rel="noopener">Шемот Рабба 35:1</a>.</p>
+      <p class="detail"><b>Пророческие голоса:</b> <a href="https://youtu.be/VsvgER_mmoQ" target="_blank" rel="noopener">Хефлин 1999 ↗</a>, <a href="https://www.youtube.com/watch?v=mQJNiZdHpBU" target="_blank" rel="noopener">Миллсы 2025 ↗</a>, <a href="https://youtu.be/lvJMPccZR2Y" target="_blank" rel="noopener">Bethel 2011 ↗</a>, <a href="https://thequickenedword.com/rhema/BobJonesFinishesTheDecades.htm" target="_blank" rel="noopener">Боб Джонс ↗</a>, <a href="https://fathersheart.co.za/PDF/2008%20Kim%20Clement%20Prophecy.pdf" target="_blank" rel="noopener">Клемент 2008 ↗</a>, <a href="https://www.elijahlist.com/words/display_word.html?ID=32393" target="_blank" rel="noopener">ElijahList 2025 ↗</a>.</p>
+      <p class="detail"><b>Критика и учёный взгляд:</b> <a href="http://www.epcra.ch/2001-leuven.html?file=files%2Fnew_documents%2Fsmith_2001.pdf&amp;cid=89" target="_blank" rel="noopener">Р. Смит, Лёвен, 2001 ↗</a>; <a href="https://www.christianitytoday.com/2016/04/cover-story-inside-popular-controversial-bethel-church/" target="_blank" rel="noopener">Christianity Today, 2016 ↗</a>; <a href="https://israelmyglory.org/article/the-shekinah-glory/" target="_blank" rel="noopener">Israel My Glory, 2020 ↗</a>; <a href="https://www.gotquestions.org/Bethel-Church-Redding.html" target="_blank" rel="noopener">GotQuestions ↗</a>; <a href="https://youtu.be/t5Z4XjqDSuQ" target="_blank" rel="noopener">Leaving the Message, 2025 ↗</a>.</p>
+      <p class="detail">Мотив авторов — факт рядом, доверия не снижает: Миллсы благодарят партнёров за пожертвования (<a href="https://www.youtube.com/watch?v=mQJNiZdHpBU&amp;t=269s" target="_blank" rel="noopener">4:29 ↗</a>); Херцог продаёт видео конференций; Арайоми и Киси — финансовое учение; Silver Slayer — продавец металла. Служители названы по публичным выступлениям и публикациям.</p>
+    </details>
+  </div>
+</section>
+
+<p class="foot">Собрано 2026-12-06</p>
+</main>
+<!-- Ссылка «откуда цифра» ведёт в свёртку: открыть её до прокрутки (Safari сам не раскрывает <details>). -->
+<script>
+(function(){
+  function open(h){ if(!h||h.length<2) return; var t=document.getElementById(decodeURIComponent(h.slice(1))); if(!t) return;
+    for(var d=t.closest('details'); d; d=d.parentElement&&d.parentElement.closest('details')) d.open=true; }
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href^="#"]'); if(a) open(a.getAttribute('href')); });
+  window.addEventListener('hashchange',function(){ open(location.hash); }); open(location.hash);
+})();
+</script>
+</body>
+</html>
