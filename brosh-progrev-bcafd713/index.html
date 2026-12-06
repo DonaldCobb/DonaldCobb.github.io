@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Брошь: прогрев и Reels</title>
+<style>
+/* ===== Токены. Меняйте цвета только здесь. ===== */
+:root{
+  color-scheme: light;
+  --bg:#f6f5f1;          /* фон страницы */
+  --surface:#ffffff;     /* карточки */
+  --surface-2:#efede7;   /* подложки, дорожки баров */
+  --line:#e3e0d7;        /* волосяные линии */
+  --ink:#16150f;         /* главный текст */
+  --ink-2:#3d3b34;       /* тезисы второго ряда */
+  --muted:#5f5c53;       /* подробности, подписи */
+  --axis:#8b877c;        /* оси, сетка-подписи (крупный/графический) */
+  --accent:#2a78d6;      /* акцент 1: марки графиков, серия А */
+  --accent-ink:#1d5bb0;  /* акцент 1 для текста */
+  --accent-2:#eb6834;    /* акцент 2: серия Б */
+  --accent-2-ink:#b0461b;
+  --neutral-mark:#8e8a80;/* обычные столбики, «остальное» (≥ 3:1 к карточке) */
+  /* сигналы: только когда цвет ЗНАЧИТ хорошо / плохо / внимание; всегда со значком и словом */
+  --good:#1b7a3a;  --good-mark:#24994a; --good-bg:#e6f3e9;
+  --bad:#b4261c;   --bad-mark:#d03b3b;  --bad-bg:#fbe8e5;
+  --warn:#8a5600;  --warn-mark:#c27c00; --warn-bg:#fdf1d8;
+  --radius:16px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#121210; --surface:#1c1b19; --surface-2:#282723; --line:#34322d;
+    --ink:#f3f1eb; --ink-2:#dcd9d0; --muted:#aeaa9f; --axis:#8f8b80;
+    --accent:#3987e5; --accent-ink:#86b6ef; --accent-2:#d95926; --accent-2-ink:#f0a07a;
+    --neutral-mark:#77746b;
+    --good:#6fd08c; --good-mark:#2fb35a; --good-bg:#15291b;
+    --bad:#ff8f85;  --bad-mark:#e66767;  --bad-bg:#3a1714;
+    --warn:#f2bd55; --warn-mark:#d99a1c; --warn-bg:#33270c;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#121210; --surface:#1c1b19; --surface-2:#282723; --line:#34322d;
+  --ink:#f3f1eb; --ink-2:#dcd9d0; --muted:#aeaa9f; --axis:#8f8b80;
+  --accent:#3987e5; --accent-ink:#86b6ef; --accent-2:#d95926; --accent-2-ink:#f0a07a;
+  --neutral-mark:#77746b;
+  --good:#6fd08c; --good-mark:#2fb35a; --good-bg:#15291b;
+  --bad:#ff8f85;  --bad-mark:#e66767;  --bad-bg:#3a1714;
+  --warn:#f2bd55; --warn-mark:#d99a1c; --warn-bg:#33270c;
+}
+
+/* ===== Основа ===== */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font);
+  overflow-wrap:break-word;word-break:normal;hyphens:auto;-webkit-font-smoothing:antialiased}
+.page{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+.num,.kpi-v,.sig-num,.bar-v,td.n{font-variant-numeric:tabular-nums}
+p{margin:0}
+a{color:var(--accent-ink)}
+img,svg{max-width:100%}
+
+/* Уровень 1 — заголовки */
+.kicker{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:8px 0 12px}
+h2{font-size:22px;line-height:1.25;font-weight:750;letter-spacing:-.01em;margin:0}
+h3{font-size:16px;line-height:1.35;font-weight:700;margin:0}
+/* Уровень 2 — тезис */
+.thesis{font-size:18px;line-height:1.4;font-weight:650;color:var(--ink)}
+/* Уровень 3 — подробности */
+.detail,.caption{font-size:14.5px;line-height:1.55;font-weight:400;color:var(--muted)}
+.detail+.detail{margin-top:8px}
+.small{font-size:13px;color:var(--muted)}
+
+/* Шапка */
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:1;padding:7px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.lede{margin-top:20px;font-size:20px;line-height:1.4;font-weight:700;letter-spacing:-.005em}
+.lede em{font-style:normal;color:var(--accent-ink)}
+
+/* Блоки */
+.block{margin-top:44px}
+.block-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;scroll-margin-top:16px}
+.block-head h2{padding-top:7px}
+.block-no{font-size:13px;font-weight:700;line-height:42px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:22px}
+/* h2 раздела — ВЫВОД (по одним h2 отчёт понятен); .what под ним — что измерено, единицы, период */
+.what{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink-2)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card+.card{margin-top:12px}
+.stack>*+*{margin-top:12px}
+
+/* «Главное за 10 секунд» — карточки-выводы с сигналом */
+.tldr{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:700px){.tldr{grid-template-columns:repeat(3,1fr)}}
+.sig{border-radius:var(--radius);padding:16px 16px 18px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.sig.good{background:var(--good-bg);border-color:transparent}
+.sig.bad{background:var(--bad-bg);border-color:transparent}
+.sig.warn{background:var(--warn-bg);border-color:transparent}
+.flag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.good .flag,.t-good{color:var(--good)}
+.bad .flag,.t-bad{color:var(--bad)}
+.warn .flag,.t-warn{color:var(--warn)}
+.sig-num{display:block;font-size:38px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:10px 0 8px}
+.good .sig-num{color:var(--good)} .bad .sig-num{color:var(--bad)} .warn .sig-num{color:var(--warn)}
+.sig .thesis{font-size:17px}
+.sig .detail{margin-top:8px;color:var(--ink-2)}
+
+/* KPI-ряд */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.kpi-v{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.kpi-l{margin-top:6px;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.delta{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;padding:4px 8px;border-radius:999px}
+.delta.up{color:var(--good);background:var(--good-bg)}
+.delta.down{color:var(--bad);background:var(--bad-bg)}
+.delta.flat{color:var(--warn);background:var(--warn-bg)}
+
+/* Графики */
+.fig{margin:16px 0 0}
+/* Графики рисуем в viewBox шириной 320 — это ширина карточки на телефоне 390 px: 1 единица ≈ 1 px,
+   .ax 13 → на экране ≈ 13 px (не мельче 12). На десктопе график не шире 420 px, чтобы подписи не раздувались. */
+.fig svg.chart{display:block;width:100%;max-width:420px;height:auto}
+.fig figcaption{margin-top:10px}
+figcaption a.src,.detail a.src{margin-top:0;padding:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;font-size:13px;color:var(--ink-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg text{font-family:var(--font)}
+.ax{fill:var(--muted);font-size:13px}
+.ax-strong{fill:var(--ink);font-size:14px;font-weight:700}
+.lbl-hi{fill:var(--accent-ink);font-size:14px;font-weight:700}  /* подпись выделенной серии прямо у линии */
+.grid{stroke:var(--line);stroke-width:1}
+.base{stroke:var(--axis);stroke-width:1}
+
+/* Горизонтальные бары (HTML — текст остаётся крупным на любом экране) */
+.hbars{list-style:none;margin:16px 0 0;padding:0}
+.hbars li+li{margin-top:12px}
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;line-height:1.35}
+.bar-name{min-width:0}
+.bar-v{font-weight:700;white-space:nowrap}
+.bar-v small{font-weight:400;color:var(--muted);font-size:13px}
+.track{height:10px;margin-top:6px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.fill{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.fill.good{background:var(--good-mark)} .fill.bad{background:var(--bad-mark)} .fill.warn{background:var(--warn-mark)}
+.fill.n{background:var(--neutral-mark)} .fill.b{background:var(--accent-2)}
+
+/* Кольцо доли */
+.donut-row{display:flex;align-items:center;gap:18px;margin-top:14px}
+.donut{flex:0 0 120px;width:120px;height:120px}
+.donut-row .legend{margin:0;flex-direction:column;gap:8px}
+.donut-note{font-size:15px;line-height:1.45;color:var(--ink-2)} .donut-note b{font-size:20px;color:var(--ink)}
+
+/* Сравнение рядом */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.side{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;position:relative;overflow:hidden}
+.side::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--accent)}
+.side.b::before{background:var(--accent-2)}
+.side h3{font-size:15px}
+.side dl{margin:10px 0 0}
+.side dt{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.3}
+.side dd{margin:2px 0 0;font-size:20px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.side dd small{font-size:13px;font-weight:400;color:var(--muted)}
+
+/* Цитата-основание */
+.quote{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--surface-2)}
+.quote p{font-size:16px;line-height:1.5;color:var(--ink)}
+.quote p::before{content:"«"} .quote p::after{content:"»"}
+.quote footer{margin-top:6px;font-size:13px;color:var(--muted)}
+
+/* Что делать */
+.actions{list-style:none;counter-reset:a;margin:0;padding:0}
+.actions li{counter-increment:a;position:relative;padding-left:46px}
+.actions li+li{margin-top:20px}
+.actions li::before{content:counter(a);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;
+  background:var(--ink);color:var(--bg);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+.actions .detail{margin-top:6px}
+
+/* Ограничения */
+.limits{margin:0;padding-left:18px}
+.limits li{font-size:14.5px;line-height:1.55;color:var(--muted)}
+.limits li+li{margin-top:6px}
+
+/* Свёртка подробностей */
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+details.more>summary{cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--accent-ink);display:flex;align-items:center;gap:8px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.more[open]>summary::before{transform:rotate(45deg)}
+details.more>*:not(summary){margin-top:12px}
+
+/* Таблицы в подробностях */
+.tbl-wrap{max-width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:650;color:var(--muted);font-size:13px}
+td.n,th.n{text-align:right}
+
+/* ===== Иконки: один набор (контур 1,75 на сетке 24, цвет — currentColor), набор в <svg class="sprite"> в начале body.
+   Иконка — навигация для сканирования: у раздела, ключевой цифры, сигнала, ссылки. Не украшение: без иконки смысл тот же. ===== */
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{display:inline-block;width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+/* Размеры — визуальный якорь (Юлай msg 4234): у заголовка раздела 28 px, у ключевой цифры 24 px, в строках ≥ 18 px */
+.ic-sm{width:18px;height:18px;vertical-align:-4px}
+.ic-box{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:var(--surface-2);color:var(--ink-2)}
+.ic-box .ic{width:28px;height:28px}
+.ic-box.good{background:var(--good-bg);color:var(--good)} .ic-box.bad{background:var(--bad-bg);color:var(--bad)} .ic-box.warn{background:var(--warn-bg);color:var(--warn)}
+.flag .ic{width:20px;height:20px;vertical-align:-5px}
+.kpi-top{display:flex;align-items:center;gap:8px}
+.kpi-top .ic{width:24px;height:24px;color:var(--muted)}
+.kpi a.src{display:flex;width:fit-content}
+a.chip{text-decoration:none}
+a.chip:hover,a.chip:focus-visible{text-decoration:underline}
+h3 .ic{margin-right:4px}
+
+/* ===== Ссылки на доказательства: у каждой цифры и вывода — путь к данным ===== */
+a.src{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:4px 0;font-size:13px;font-weight:600;line-height:1.3;color:var(--accent-ink);text-decoration:none}
+a.src:hover,a.src:focus-visible{text-decoration:underline}
+.sig a.src,.kpi a.src{margin-top:8px}
+.quote footer a{color:var(--accent-ink);white-space:nowrap}
+:target,details.more[id]{scroll-margin-top:16px}
+details.more:target>summary{text-decoration:underline}
+.sources{list-style:none;margin:0;padding:0}
+.sources li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.45}
+.sources li:last-child{border-bottom:0}
+.sources li .ic{color:var(--muted);margin-top:1px}
+.sources small{display:block;font-size:13px;color:var(--muted)}
+
+/* Шкала звёзд: заливка — clipPath по доле из 5 */
+.rates{list-style:none;margin:14px 0 0;padding:0}
+.rates li{display:grid;grid-template-columns:minmax(0,1fr) 104px 44px;align-items:center;gap:10px;padding:7px 0}
+.rates li+li{border-top:1px solid var(--line)}
+.rates .r-name{font-size:14.5px;line-height:1.35}
+.rates .r-name small{display:block;font-size:12.5px;color:var(--muted)}
+.rates svg{display:block;width:104px;height:auto}
+.rates .r-v{font-size:18px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.st-empty{fill:none;stroke:var(--axis);stroke-width:1.4;stroke-linejoin:round}
+
+/* Схема мест (без масштаба): точки — ссылки на карточки */
+.map-fig svg{display:block;width:100%;max-width:480px;height:auto}
+.map-bg{fill:var(--surface);stroke:var(--line);stroke-width:1}
+.map-road{stroke:var(--surface-2);stroke-width:8;fill:none;stroke-linecap:round}
+.map-pin a:focus-visible text{text-decoration:underline}
+
+
+.block-head h2{display:flex;gap:10px;align-items:flex-start;padding-top:0}
+.block-head h2 .ht{min-width:0;padding-top:7px}
+.tip{border-bottom:1px dotted var(--axis);cursor:help}
+.rub{margin-top:10px}
+.rub>summary{font-size:15px}
+ol.tops{list-style:none;margin:10px 0 0;padding:0}
+ol.tops li{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px}
+ol.tops .tn{font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+ol.tops .hk{font-size:15px;line-height:1.4;color:var(--ink);font-weight:600}
+ol.tops .cl{display:block;margin-top:3px;font-size:13.5px;color:var(--muted);font-weight:400}
+.msg{padding:10px 0;border-top:1px solid var(--line)}
+.msg .h3{font-size:14.5px;font-weight:700;color:var(--ink)}
+.msg p{font-size:14.5px;line-height:1.5;color:var(--ink-2);margin-top:4px}
+.msg .btn{font-size:13px;color:var(--muted)}
+.ctab td,.ctab th{font-size:13px;padding-right:6px}
+.vs{width:100%}
+.yn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.yn .side dd{font-size:14.5px;font-weight:500;line-height:1.4}
+ul.plain{margin:10px 0 0;padding-left:18px}
+ul.plain li{font-size:14.5px;line-height:1.5;color:var(--ink-2)} ul.plain li+li{margin-top:6px}
+ol.qs{margin:0;padding-left:22px} ol.qs li{font-size:15px;line-height:1.45;color:var(--ink-2)} ol.qs li+li{margin-top:8px}
+.tbl-wrap td,.tbl-wrap th{min-width:0}
+.foot{margin-top:48px;font-size:13px;color:var(--muted)}
+@media (min-width:700px){h1{font-size:32px}.page{padding-top:40px}}
+@media print{body{background:#fff}.card,.kpi,.side,.sig{break-inside:avoid}details.more{display:block}}
+</style>
+</head>
+<body>
+<svg class="sprite" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5"/><path d="M12 17.4v.1"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8 5.7-5.8"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
+  <symbol id="i-review" viewBox="0 0 24 24"><path d="M4 5h16v11H9.5L4 20z"/><path d="M8 9h8M8 12.5h5"/></symbol>
+  <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2.2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M16 14.1c2.3.1 3.9 1.6 4.5 4.4"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
+  <symbol id="i-source" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/></symbol>
+  <symbol id="i-todo" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.3 1.3L7.3 4.8M3.5 12l1.3 1.3 2.5-2.5M3.5 18l1.3 1.3 2.5-2.5"/></symbol>
+</svg>
+<main class="page">
+<header>
+  <div class="kicker">Исследование · «Брошь»</div>
+  <h1>Прогрев мини-курса Нины и темы <span class="tip" title="Reels — короткие вертикальные ролики Instagram">Reels</span></h1>
+  <div class="meta">
+    <span class="chip">2026-12-06</span>
+    <span class="chip">Для Юлая и Нины</span>
+    <span class="chip">95 поисков · 47 страниц</span>
+  </div>
+  <p class="lede">Один короткий запуск на 14 дней, дальше те же Reels и бот работают как постоянная воронка. <em>В Instagram — только польза, продаёт бот и канал, а оплата идёт кнопкой-ссылкой на страницу Нины с ЮKassa, не счётом в боте.</em></p>
+</header>
+<section class="block" aria-labelledby="h-tldr">
+<div class="block-head"><h2 id="h-tldr"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span><span class="ht">Главное за 10 секунд</span></h2></div>
+<div class="tldr">
+ <article class="sig good"><span class="flag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg> Хорошо</span><span class="sig-num">14 дней</span>
+  <p class="thesis">Смесь: 9 дней прогрева, открытие на 10-й, 4 дня цены первого потока — потом постоянная воронка с личным сроком в боте.</p>
+  <p class="detail">Мини-курс за 1–3 тыс. ₽ греют коротко; незнакомым нужно 5–7 касаний. Собрано 2026-12-06.</p><a class="src" href="#d-plan"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> откуда: план и сроки</a></article>
+ <article class="sig warn"><span class="flag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> Внимание</span><span class="sig-num">0 цен</span>
+  <p class="thesis">В Instagram — только польза: без слова «курс», цены и ссылки на оплату.</p>
+  <p class="detail">Реклама в Instagram запрещена с 01.09.2025. «Курс» и цена — только в боте и Telegram-канале. Это не юридическое заключение.</p><a class="src" href="#d-law"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> откуда: закон и правила роликов</a></article>
+ <article class="sig warn"><span class="flag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg> Внимание</span><span class="sig-num">Серая зона</span>
+  <p class="thesis">Оплата — кнопкой-ссылкой на страницу Нины с ЮKassa. Счёт ЮKassa внутри бота за видео-курс правила Telegram запрещают.</p>
+  <p class="detail">Прямого запрета на внешнюю ссылку в правилах нет, решений Telegram по ней не нашли. Нужен ✅ Юлая.</p><a class="src" href="#d-pay"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> откуда: оплата</a></article>
+</div>
+</section>
+<section class="block" aria-label="Сколько смотрели"><div class="kpis">
+<div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg><div class="kpi-v">95</div></div><div class="kpi-l">поисков по трём направлениям: ниша, Reels, оплата</div><a class="src" href="#src"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> источники и метод</a></div>
+<div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-review"/></svg><div class="kpi-v">47</div></div><div class="kpi-l">страниц открыто и прочитано</div><a class="src" href="#src"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> источники и метод</a></div>
+<div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-money"/></svg><div class="kpi-v">15</div></div><div class="kpi-l">курсов в таблице цен (RU 11, мир 4)</div><a class="src" href="#src"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> источники и метод</a></div>
+<div class="kpi"><div class="kpi-top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg><div class="kpi-v">6</div></div><div class="kpi-l">кейсов цепочек с цифрами после бесплатной части</div><a class="src" href="#src"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> источники и метод</a></div>
+</div></section>
+<section class="block" aria-labelledby="h-plan">
+<div class="block-head"><span class="block-no">01</span><h2 id="h-plan"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-time"/></svg></span><span class="ht">План на 14 дней: в 10-й день открытие, цена первого потока — четыре дня</span></h2></div>
+<div class="card">
+<p class="what">Прогрев по дням: Reels, Telegram-канал, бот. Даты — вариант А2 (январь 2027), для декабрьского сдвинуть на 14.12</p>
+<div class="pair">
+ <div class="side b"><h3>А1 — до Нового года</h3><dl><dt>Прогрев</dt><dd>14–22.12</dd><dt>Открытие</dt><dd>ср 23.12</dd><dt>Цена потока до</dt><dd>сб 26.12, 23:59</dd></dl></div>
+ <div class="side"><h3>А2 — январь</h3><dl><dt>Прогрев</dt><dd>11–19.01</dd><dt>Открытие</dt><dd>ср 20.01</dd><dt>Цена потока до</dt><dd>сб 23.01, 23:59</dd></dl></div>
+</div>
+<p class="detail" style="margin-top:12px"><b>Выбор — А2.</b> К 14.12 нет ни готового бота, ни ответов Нины, ни подключённой оплаты — запуск в тишину. А1 — только если к вечеру сб 12.12 готовы все четыре условия: бот выдаёт урок и проходит тестовую оплату; снято 6 первых Reels; есть самозанятость, ЮKassa и страница оплаты; готовы шпаргалки ЦЕПОЧКИ, СЕРЬГИ, ШКАТУЛКА. С 14.12 Нина всё равно выкладывает 3 Reels в неделю с «отправь подруге» и зовёт в канал — это охват без продажи.</p>
+<div class="tbl-wrap" style="margin-top:14px"><table class="ctab"><thead><tr><th>День</th><th>Reels</th><th>Канал · бот</th></tr></thead><tbody>
+<tr><td><b>1</b> пн 11.01</td><td>№1 «три украшения прибавляют возраст»</td><td>Знакомство: кто Нина, что будет в канале две недели<br><span class="small">Бот: Работает по ссылке в профиле и по словам</span></td></tr>
+<tr><td><b>2</b> вт 12.01</td><td>№6 «три цепочки — не путаются», слово ЦЕПОЧКИ</td><td>Кусочек шпаргалки по длинам<br><span class="small">Бот: Шпаргалка и бесплатный урок</span></td></tr>
+<tr><td><b>3</b> ср 13.01</td><td>№17 «моя шкатулка за [N] лет»</td><td>История Нины: почему стилист, почему украшения</td></tr>
+<tr><td><b>4</b> чт 14.01</td><td>№16 «не выбрасывайте мамины броши», слово ШКАТУЛКА</td><td>Разбор одного образа подписчицы (с согласия)<br><span class="small">Бот: Урок «оживим шкатулку»</span></td></tr>
+<tr><td><b>5</b> пт 15.01 утро</td><td>№11 «одно платье — три набора»</td><td>До/после клиентки (с согласия)</td></tr>
+<tr><td><b>6</b> сб 16.01</td><td>№8 «серьги к форме лица», слово СЕРЬГИ</td><td>Урок-статья «серьги и лицо»<br><span class="small">Бот: Таблица СЕРЬГИ</span></td></tr>
+<tr><td><b>7</b> вс 17.01</td><td>— без Reels и продаж</td><td>Итог недели «самое полезное»<br><span class="small">Бот: Тишина</span></td></tr>
+<tr><td><b>8</b> пн 18.01</td><td>№24 «мой образ десятилетней давности»</td><td>Анонс: «в среду открою полную версию» — без цены<br><span class="small">Бот: Анонс тем, кто дал согласие</span></td></tr>
+<tr><td><b>9</b> вт 19.01</td><td>№20 «мама и дочь» (если Ева или Влада согласны)</td><td>Что внутри полной версии — без цены<br><span class="small">Бот: «Что внутри» и «задайте вопрос»</span></td></tr>
+<tr><td><b>10</b> ср 20.01</td><td>№28 «мне украшения не идут», слово УРОК</td><td>Открытие: цена первого потока до сб 23:59, кнопка в бота<br><span class="small">Бот: Сообщение «открыто» всем с согласием</span></td></tr>
+<tr><td><b>11</b> чт 21.01</td><td>Перезалив лучшего или пауза</td><td>Ответы на сомнения: «нет времени», «мало украшений»<br><span class="small">Бот: Возражение «нет украшений»</span></td></tr>
+<tr><td><b>12</b> пт 22.01 утро</td><td>№27 «фраза клиентки»</td><td>Первые впечатления купивших (реальные)<br><span class="small">Бот: Отзыв или до/после</span></td></tr>
+<tr><td><b>13</b> сб 23.01</td><td>№23 «разбираю ваши образы»</td><td>Последний день цены первого потока<br><span class="small">Бот: Утром «последний день», в 20:00 «осталось 4 часа»</span></td></tr>
+<tr><td><b>14</b> вс 24.01</td><td>— без продаж</td><td>Спасибо и итог, без давления<br><span class="small">Бот: Купившим — «как идёт?»; остальным только советы</span></td></tr>
+</tbody></table></div>
+<p class="detail" style="margin-top:10px">Воскресенье — без продаж: утро общины и семья; пятница вечером — молитвенная встреча, посты утром. Сторис — 3–7 в день, пост в канале — каждый день. Цена и «курс» появляются с 8-го дня и только в канале и боте.</p>
+<details class="more" id="d-plan"><summary>Откуда сроки и что дальше</summary>
+ <p class="detail">Опора: Гераськов (TenChat) — <span class="tip" title="трипвайер — недорогой первый продукт, который знакомит с автором">трипвайер</span> греют коротко, около 60 действий за 14 дней; Дженна Кутчер — запуск «about 14 days», позвать за неделю; Портерфилд — темы вокруг темы курса 3–5 раз в неделю. Дольше 10–14 дней аудитория остывает. Даты и проценты — ориентир, мерило — свои цифры первых Reels.</p>
+ <p class="detail"><b>После 14-го дня:</b> 3–5 Reels в неделю; лучшие перезаливать через 3–4 недели («хитами стали 55 % оригиналов и 24 % перезаливов»). Каждая пришедшая по слову проходит бесплатную часть и цепочку с личным сроком: бонус действует 3 дня после бесплатного урока. Ложного дефицита нет: «Осталось 12 мест» при реальных ~20 — антиобразец.</p>
+ <p class="detail"><b>Что замерять через 72 часа после ролика со словом:</b> сколько людей дал в бота, сколько досмотрели бесплатную часть, сколько купили. Ориентир вендоров (не проверен): из написавших слово доходят до кнопки больше 50 %, из кнопки в бота — 5–15 %. Ниже — менять слово или бесплатную вещь.</p>
+ <p class="detail">Ссылки: <a href="https://tenchat.ru/media/318648-kakiye-sroki-zapuskov-i-dlitelnost-progreva" target="_blank" rel="noopener">Гераськов ↗</a> · <a href="https://jennakutcherblog.com/launchbts/" target="_blank" rel="noopener">Кутчер, 2023-05-10 ↗</a> · <a href="https://www.amyporterfield.com/transcript/409transcript/" target="_blank" rel="noopener">Портерфилд, 2021-11-18 ↗</a> · <a href="https://habr.com/ru/articles/1109654/" target="_blank" rel="noopener">Тимочко, 2026-11-19 ↗</a>.</p></details>
+</div></section>
+<section class="block" aria-labelledby="h-reels">
+<div class="block-head"><span class="block-no">02</span><h2 id="h-reels"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg></span><span class="ht">30 тем Reels: охват дают «старит и дешевит», доверие — истории от «я»</span></h2></div>
+<div class="card">
+<p class="what">Хук за первые 3 секунды ролика и призыв. 7 рубрик, у каждой темы — шаг воронки от внимания до решения</p>
+<p class="detail">Просмотры чужих роликов ниши на YouTube Shorts (замена Instagram, который напрямую не читали). «Старит» и «дешевит» набирают в 3–10 раз больше, чем «как носить».</p>
+<ul class="hbars">
+<li><div class="bar-top"><span class="bar-name"><a href="https://www.youtube.com/shorts/I9YQ5aceLVs" target="_blank" rel="noopener">Князева, «Преображение» ↗</a></span><span class="bar-v">1,59 млн</span></div><div class="track"><span class="fill" style="width:100%"></span></div></li>
+<li><div class="bar-top"><span class="bar-name"><a href="https://www.youtube.com/shorts/ezuYabnabfI" target="_blank" rel="noopener">Князева, «Эти вещи делают образ дешевле» ↗</a></span><span class="bar-v">1,09 млн</span></div><div class="track"><span class="fill" style="width:69%"></span></div></li>
+<li><div class="bar-top"><span class="bar-name"><a href="https://www.youtube.com/shorts/XrHdylXfi2Y" target="_blank" rel="noopener">Бандак, «Эти вещи тебя старят» ↗</a></span><span class="bar-v">463 тыс.</span></div><div class="track"><span class="fill" style="width:29%"></span></div></li>
+<li><div class="bar-top"><span class="bar-name">«Как носить броши стильно»</span><span class="bar-v">47 тыс.</span></div><div class="track"><span class="fill n" style="width:3%"></span></div></li>
+</ul>
+<p class="caption" style="margin-top:10px">Источник: YouTube Shorts, просмотры на 2026-12-06. Два автора, не Instagram — слабое подтверждение. <a class="src" href="#d-reels"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> данные и ограничения</a></p>
+<blockquote class="quote"><p>Люблю броши и хочу правильно их носить. Остались бабулины золотая, мамины чешские</p><footer>Комментарий зрительницы, «Мода за 50», YouTube · 2026-09 · <a href="https://www.youtube.com/watch?v=V0P25ypJTgg" target="_blank" rel="noopener">страница ↗</a></footer></blockquote>
+<div class="yn"><div class="side good"><h3>Можно</h3><dl><dd>«бесплатный урок», «шпаргалка», «разбор», «подборка», «полный разбор у меня в Telegram, ссылка в профиле»</dd></dl></div><div class="side b"><h3>Нельзя</h3><dl><dd>«курс», «купить», цена, скидка, промокод, «запись открыта», «осталось N мест», ссылка на оплату</dd></dl></div></div>
+<p class="detail" style="margin-top:10px">Слово в комментарии — в половине роликов и только после пользы; на старт четыре: ЦЕПОЧКИ, СЕРЬГИ, ШКАТУЛКА, УРОК. Хук от «я», 10–14 слов; нумерованных серий нет.</p>
+<details class="more rub"><summary>Старит и дешевит — охват · 5</summary><ol class="tops">
+<li><span class="tn">1</span><span class="hk">Три украшения, которые прибавляют возраст, — и чем я их заменяю<span class="cl">Призыв: Отправь подруге, у которой такие лежат</span></span></li>
+<li><span class="tn">2</span><span class="hk">Эта брошь удешевляет даже дорогое пальто, если приколоть её вот сюда<span class="cl">Призыв: Слово БРОШЬ — схема, куда крепить</span></span></li>
+<li><span class="tn">3</span><span class="hk">Серьги, колье и кольцо из одного набора — почему это прибавляет пять лет<span class="cl">Призыв: Отправь подруге</span></span></li>
+<li><span class="tn">4</span><span class="hk">Бижутерия — это дёшево? Спорим, вы не отличите её от золота на этом образе<span class="cl">Призыв: «Слева или справа?» в комментарии + отправь подруге</span></span></li>
+<li><span class="tn">5</span><span class="hk">Нельзя носить серебро с золотом — правило, которое давно пора нарушить<span class="cl">Призыв: Слово МЕТАЛЛ — шпаргалка</span></span></li>
+</ol></details>
+<details class="more rub"><summary>Приём за 30 секунд · 5</summary><ol class="tops">
+<li><span class="tn">6</span><span class="hk">Как носить три цепочки сразу, чтобы они не путались и смотрелись дорого<span class="cl">Призыв: Слово ЦЕПОЧКИ — шпаргалка по длинам</span></span></li>
+<li><span class="tn">7</span><span class="hk">Какая длина цепочки к какому вырезу — правило, которое я даю каждой клиентке<span class="cl">Призыв: Слово ВЫРЕЗ — шпаргалка</span></span></li>
+<li><span class="tn">8</span><span class="hk">Как подобрать серьги к форме лица за одну минуту, без стилиста<span class="cl">Призыв: Слово СЕРЬГИ — таблица</span></span></li>
+<li><span class="tn">9</span><span class="hk">Серьги и очки вместе: три правила, чтобы лицо не было перегружено<span class="cl">Призыв: Слово ОЧКИ — шпаргалка</span></span></li>
+<li><span class="tn">10</span><span class="hk">Платок — самый недооценённый аксессуар зимы: четыре способа за тридцать секунд<span class="cl">Призыв: Слово ПЛАТОК — схемы узлов</span></span></li>
+</ol></details>
+<details class="more rub"><summary>Одна вещь — три образа · 5</summary><ol class="tops">
+<li><span class="tn">11</span><span class="hk">Одно чёрное платье и три набора украшений: работа, гости, праздник<span class="cl">Призыв: Отправь подруге перед праздником</span></span></li>
+<li><span class="tn">12</span><span class="hk">Недорогая белая рубашка и украшения, которые делают её дорогой<span class="cl">Призыв: Слово ДОРОГО — 5 приёмов</span></span></li>
+<li><span class="tn">13</span><span class="hk">Как превратить одно длинное колье в три разных украшения за минуту<span class="cl">Призыв: Слово КОЛЬЕ — ещё 5 способов</span></span></li>
+<li><span class="tn">14</span><span class="hk">Серый свитер, который вы носите всю зиму, — одно украшение делает его праздничным<span class="cl">Призыв: Отправь подруге</span></span></li>
+<li><span class="tn">15</span><span class="hk">Пуховик — не приговор: три украшения, которые видно даже зимой<span class="cl">Призыв: Отправь подруге</span></span></li>
+</ol></details>
+<details class="more rub"><summary>Оживим шкатулку · 4</summary><ol class="tops">
+<li><span class="tn">16</span><span class="hk">Не выбрасывайте мамины броши — покажу три способа носить их сегодня<span class="cl">Призыв: Слово ШКАТУЛКА — урок «оживим шкатулку»</span></span></li>
+<li><span class="tn">17</span><span class="hk">Моя шкатулка за [N] лет: три вещи, к которым я вернулась, и как я их ношу<span class="cl">Призыв: Отправь подруге</span></span></li>
+<li><span class="tn">18</span><span class="hk">Бабушкин жемчуг, который не старит: как носить его с джинсами и свитером<span class="cl">Призыв: Слово ЖЕМЧУГ — шпаргалка</span></span></li>
+<li><span class="tn">19</span><span class="hk">Брошь не только на лацкан: пять мест, о которых вы не думали<span class="cl">Призыв: Отправь подруге</span></span></li>
+</ol></details>
+<details class="more rub"><summary>Мама и дочь, свой возраст · 3</summary><ol class="tops">
+<li><span class="tn">20</span><span class="hk">Мама и дочь: одни и те же серьги на двоих — кому как носить<span class="cl">Призыв: Отправь маме или дочке; совместный пост — только с согласия Евы или Влады</span></span></li>
+<li><span class="tn">21</span><span class="hk">Семь украшений после пятидесяти, которых хватит на все образы (если аудитория 45+)<span class="cl">Призыв: Слово КАПСУЛА — список</span></span></li>
+<li><span class="tn">22</span><span class="hk">«В моём возрасте такое уже не носят» — три украшения, которые говорят обратное<span class="cl">Призыв: Отправь подруге</span></span></li>
+</ol></details>
+<details class="more rub"><summary>Разбор · 4</summary><ol class="tops">
+<li><span class="tn">23</span><span class="hk">Разбираю ваши образы: что одно украшение изменило бы здесь<span class="cl">Призыв: «Пришлите фото в директ»</span></span></li>
+<li><span class="tn">24</span><span class="hk">Разбираю свой образ десятилетней давности — сейчас бы так никогда не надела<span class="cl">Призыв: Отправь подруге</span></span></li>
+<li><span class="tn">25</span><span class="hk">Хожу по магазину украшений: что я беру, а мимо чего прохожу<span class="cl">Призыв: Отправь подруге</span></span></li>
+<li><span class="tn">26</span><span class="hk">Украшения зимы 2026–2027: что покупать, а мимо чего проходить спокойно<span class="cl">Призыв: Отправь подруге</span></span></li>
+</ol></details>
+<details class="more rub"><summary>История и отзывы — доверие · 4</summary><ol class="tops">
+<li><span class="tn">27</span><span class="hk">Клиентка сказала фразу, после которой я поняла, зачем делаю эту работу<span class="cl">Призыв: Отправь подруге</span></span></li>
+<li><span class="tn">28</span><span class="hk">«Мне украшения не идут» — слышу это каждую неделю, и это неправда<span class="cl">Призыв: Слово УРОК — бесплатный урок</span></span></li>
+<li><span class="tn">29</span><span class="hk">Самый частый вопрос клиенток за [N] лет — и мой честный ответ<span class="cl">Призыв: Слово ВОПРОС — ответы на 10 частых</span></span></li>
+<li><span class="tn">30</span><span class="hk">Снимаю для вас уроки про украшения — показываю, как это выглядит изнутри<span class="cl">Призыв: «Следите в Telegram, ссылка в профиле»</span></span></li>
+</ol></details>
+<details class="more" id="d-reels"><summary>Данные, закон и ограничения</summary>
+ <p class="detail"><b>Закон.</b> Реклама в Instagram запрещена с 01.09.2025 (38-ФЗ, ст. 5, ч. 10.7). Юрист Анна Апачева: «Информировать о себе можно. Это не реклама», но призыв «запишитесь на курс по ссылке» — реклама (<a href="https://vc.ru/apacheva_law/2070270-reklama-v-instagram-s-1-sentyabrya" target="_blank" rel="noopener">vc.ru, 2025-06-29 ↗</a>). Формулировки выше снижают риск, а не гарантируют: решений ФАС про кодовое слово нет, юристу не показывали.</p>
+ <p class="detail"><b>Механика слова.</b> Слово — в конце ролика, после пользы. Первое сообщение в директе — текст и кнопка без ссылки, по кнопке — ссылка в бота с меткой слова. Логотип Instagram в Telegram не ставить; писать «Instagram*» с пометкой.</p>
+ <p class="detail"><b>Почему «оживить», а не «выбросить».</b> Под роликами «выбросьте старое» самый залайканный комментарий — протест: «Что-то не очень экономно — избавиться от ювелирки» (236 лайков). Тема 16 перевёрнута на «вернуть в дело».</p>
+ <p class="detail"><b>Образец механики:</b> магазин украшений с 3 624 подписчиками получил 808 214 просмотров на ролике с вопросом-спором и словом GOLD (<a href="https://topreels.info/r/chasi_i_ukrasheniya/" target="_blank" rel="noopener">рейтинг topreels ↗</a>, 2026-12-02). Продажи неизвестны.</p>
+ <p class="detail"><b>Данные Тимочко</b> (95 590 рилсов): широкие темы собирали в 2,8 раза больше просмотров, чем узкие; история с разбором — около 1 500 подписок на выпуск против 216 у «пользы без истории» (<a href="https://habr.com/ru/articles/1109654/" target="_blank" rel="noopener">Хабр, 2026-11-19 ↗</a>).</p></details>
+<span id="d-law"></span>
+</div></section>
+<section class="block" aria-labelledby="h-chain">
+<div class="block-head"><span class="block-no">03</span><h2 id="h-chain"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg></span><span class="ht">Цепочка бота: 7 сообщений за 7 дней, 3 из них с предложением</span></h2></div>
+<div class="card">
+<p class="what">Что получает человек после слова в комментарии: вход, бесплатная часть, цепочка, после оплаты</p>
+<div class="tbl-wrap"><table class="ctab"><thead><tr><th>Когда</th><th>Смысл</th></tr></thead><tbody>
+<tr><td><b>Вход</b></td><td>Согласие на данные → подписка на канал → шпаргалка и бесплатный урок → кнопка «Посмотрела ✅» → согласие на новости</td></tr>
+<tr><td><b>1</b> · День 0, через 10 мин</td><td>Спасибо и вопрос: с чем пришла</td></tr>
+<tr><td><b>2</b> · День 0, сразу после ответа</td><td>Полная версия и честный срок <b>(предложение)</b></td></tr>
+<tr><td><b>3</b> · День 1</td><td>Польза без продажи</td></tr>
+<tr><td><b>4</b> · День 2 (через 48 ч)</td><td>Снять главное сомнение</td></tr>
+<tr><td><b>5</b> · День 3</td><td>Отзыв и последний день бонуса <b>(предложение)</b></td></tr>
+<tr><td><b>6</b> · День 5</td><td>История Нины, доверие</td></tr>
+<tr><td><b>7</b> · День 7</td><td>Последнее предложение, без давления <b>(предложение)</b></td></tr>
+<tr><td><b>Оплата</b></td><td>Выдача уроков, чек, фото-отклик, через 7 дней — личный разбор</td></tr>
+</tbody></table></div>
+<p class="detail" style="margin-top:10px">Тон — тёплый, на «вы», от первого лица Нины. В [скобках] Нина пишет своими словами; отзывы, цифры и историю не выдумываем. Купившая выходит из цепочки сразу; после «Не сейчас» предложения прекращаются. Срок бонуса настоящий: через 3 дня кнопка ведёт на цену без него.</p>
+<details class="more" id="d-cep"><summary>Тексты: вход (4 шага)</summary>
+<div class="msg"><p class="h3">/start по слову</p><p>Здравствуйте! Я Нина 😊 [одна фраза о себе]. Обещанная [шпаргалка / таблица / урок] — уже здесь. Чтобы отправить её, мне нужно ваше согласие на обработку данных: бот хранит только ваше имя и ник в Telegram.</p><p class="btn">Кнопки: Согласна · Политика данных</p></div>
+<div class="msg"><p class="h3">Подписка</p><p>Последний шаг — подпишитесь на мой канал «[название]»: там я каждый день делюсь советами по образу. Подписались — нажмите «Проверить».</p><p class="btn">Кнопки: Перейти в канал · Проверить</p></div>
+<div class="msg"><p class="h3">Выдача</p><p>Готово! Вот [шпаргалка] 👇 А это бесплатный урок «[название]» — [N] минут. Посмотрите, когда будет удобно, а потом нажмите кнопку под видео.</p><p class="btn">Кнопки: Под видео: Посмотрела ✅</p></div>
+<div class="msg"><p class="h3">Согласие на новости</p><p>Можно я буду присылать вам советы и рассказывать о полной версии уроков? Не чаще [3] раз в неделю, отписаться — одной кнопкой.</p><p class="btn">Кнопки: Да, присылайте · Нет, спасибо</p></div>
+</details>
+<details class="more"><summary>Тексты: цепочка 7 сообщений</summary>
+<div class="msg"><p class="h3">1 · День 0, через 10 мин — Спасибо и вопрос: с чем пришла</p><p>Спасибо, что посмотрели ❤️ Мне правда важно: что попробуете первым?</p><p class="btn">Кнопки: Серьги · Брошь · Цепочки · Пока не знаю</p></div>
+<div class="msg"><p class="h3">2 · День 0, сразу после ответа — Полная версия и честный срок</p><p>[Серьги] — хороший выбор 😊 В полной версии [N] уроков: [результат 1], [результат 2], [результат 3]. Смотрите в своём темпе, доступ [навсегда / N месяцев]. Стоимость — [цена] ₽. Если возьмёте до [дата: +3 дня], добавлю [бонус].</p><p class="btn">Кнопки: Что внутри подробно · Хочу полную версию · Не сейчас</p></div>
+<div class="msg"><p class="h3">3 · День 1 — Польза без продажи</p><p>Маленький приём на сегодня: [один совет Нины]. Попробуйте утром перед зеркалом. Захотите — пришлите фото, посмотрю 🤗</p><p class="btn">Кнопки: Попробую · Не присылать советы</p></div>
+<div class="msg"><p class="h3">4 · День 2 (через 48 ч) — Снять главное сомнение</p><p>Часто слышу: «у меня нет красивых украшений». А потом мы открываем шкатулку — и находим [пример Нины]. В полной версии мы начинаем с того, что у вас уже есть, — покупать ничего не нужно.</p><p class="btn">Кнопки: Хочу полную версию · Задать вопрос Нине · Не сейчас</p></div>
+<div class="msg"><p class="h3">5 · День 3 — Отзыв и последний день бонуса</p><p>Вот как [имя клиентки — с её разрешения] собрала образ из того, что уже было: [фото до / после]. Её слова: «[цитата]». Сегодня последний день, когда к полной версии идёт [бонус].</p><p class="btn">Кнопки: Хочу полную версию · Не сейчас</p></div>
+<div class="msg"><p class="h3">6 · День 5 — История Нины, доверие</p><p>Хочу рассказать, почему я вообще про украшения. [История Нины её словами, 2–3 строки.] Для меня это про то, чтобы женщина посмотрела в зеркало и узнала себя красивой.</p><p class="btn">Кнопки: Откликается ❤️ · Задать вопрос</p></div>
+<div class="msg"><p class="h3">7 · День 7 — Последнее предложение, без давления</p><p>Это последнее сообщение про полную версию — дальше только советы в канале. Захотите вернуться к урокам — кнопка здесь, она никуда не денется. Спасибо, что были со мной эту неделю 🤗</p><p class="btn">Кнопки: Полная версия — [цена] ₽ · Спасибо, пока нет</p></div>
+<p class="detail">Бонус на выбор Нины: голосовой разбор образа (сильнее, но ~10 минут на каждую — оценка) или дополнительный урок (времени не стоит). Для запуска срок общий: «цена первого потока до субботы 23:59».</p></details>
+<details class="more"><summary>Тексты: после оплаты и лестница</summary>
+<div class="msg"><p class="h3">Сразу после оплаты</p><p>Спасибо за доверие ❤️ Полная версия открыта 👇 Начните с урока 1 «[название]» — [N] минут. Чек об оплате пришлю сюда сегодня.</p></div>
+<div class="msg"><p class="h3">+1 день, если урок 1 не открыт</p><p>Как вам первый урок? Если что-то не открывается — напишите, помогу.</p></div>
+<div class="msg"><p class="h3">+3 дня</p><p>Пришлите фото образа, который собрали после уроков, — с радостью посмотрю 😊 Если разрешите, покажу его в канале — только с вашего согласия.</p></div>
+<div class="msg"><p class="h3">+7 дней</p><p>Если хотите, разберу вашу шкатулку и образы лично: [формат], [цена] ₽.</p></div>
+<p class="detail">Лестница: мини-курс — вход, деньги дальше в личном разборе. Блок лекций у Фисенко — 7 500 ₽ (по выдаче), разбор у стилиста — 5 000–20 000 ₽ за сессию (по выдаче, не проверено); цену своего разбора называет Нина. Нине в личку от бота: «Оплата [сумма] ₽ — [имя], [время]. Пробейте чек в «Мой налог» сейчас». Бот ещё отвечает на /terms (оферта) и /paysupport (оплата и возвраты).</p></details>
+</div></section>
+<section class="block" aria-labelledby="h-price">
+<div class="block-head"><span class="block-no">04</span><h2 id="h-price"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-money"/></svg></span><span class="ht">Ближайшие аналоги стоят 1 500–2 000 ₽: берём 1 490 ₽ первому потоку и 1 990 ₽ потом</span></h2></div>
+<div class="card">
+<p class="what">Мини-курсы про стиль и аксессуары, цена на витрине автора, страницы открыты 2026-12-06, ₽</p>
+<ul class="hbars">
+<li><div class="bar-top"><span class="bar-name">Фелицына — мини-курс по стилю, 15 видео</span><span class="bar-v">1 495</span></div><div class="track"><span class="fill n" style="width:43%"></span></div></li>
+<li><div class="bar-top"><span class="bar-name">«ПлатОки» — мини-курс про платки + сообщество</span><span class="bar-v">1 990</span></div><div class="track"><span class="fill n" style="width:57%"></span></div></li>
+<li><div class="bar-top"><span class="bar-name">Залманова — PDF «Трендовые украшения», 160 стр.</span><span class="bar-v">3 500</span></div><div class="track"><span class="fill n" style="width:100%"></span></div></li>
+<li><div class="bar-top"><span class="bar-name">Нина — первый поток (предложение)</span><span class="bar-v">1 490</span></div><div class="track"><span class="fill" style="width:43%"></span></div></li>
+<li><div class="bar-top"><span class="bar-name">Нина — дальше (предложение)</span><span class="bar-v">1 990</span></div><div class="track"><span class="fill" style="width:57%"></span></div></li>
+</ul>
+<p class="caption" style="margin-top:10px">Источник: страницы авторов, мотив у всех — продать своё. Продаж никто не публикует. <a class="src" href="#d-price"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg> все 8 курсов со ссылками</a></p>
+<p class="detail" style="margin-top:10px">Три уровня: мини (1 000–3 500 ₽) · курс с обратной связью (11–55 тыс. ₽) · профессия (45–115 тыс. ₽). Мини-курса «как носить украшения» для обычной женщины в нише не нашли — ниша свободна, но прямых цифр продаж нет. Если в полной версии есть личная обратная связь — 2 990–4 990 ₽. Решает Нина.</p>
+<p class="detail"><b>Прикидка денег (допущение):</b> купят 5–10 % досмотревших бесплатную часть. При 200 досмотревших — 10–20 оплат по 1 490 ₽, это 15–30 тыс. ₽ за первый поток до комиссии ЮKassa (3,5 % + НДС с комиссии) и налога. Сколько людей дойдёт до бота, не знаем — охватов Нины не видели.</p>
+<div class="tbl-wrap"><table class="ctab"><thead><tr><th>Кейс</th><th>Цифра</th></tr></thead><tbody>
+<tr><td>Мустонен, эпоксидная смола: Reels со словом → бесплатные 5 дней → платный мастер-класс<br><span class="small"><a href="https://smmbot.net/blog/voronka-v-instagram-kejs-kak-sobrat-1500-ucenikov-cerez-reels-193.html" target="_blank" rel="noopener">SMMBOT, 2025-04-18 ↗</a></span></td><td>12,5 % комментаторов стали учениками, 1 500+ учеников</td></tr>
+<tr><td>Edumarket: бот → мини-курс → через 48 ч скидка<br><span class="small"><a href="https://vc.ru/marketing/1923926-kak-prodat-onlajn-kursy-bez-sajta-i-crm" target="_blank" rel="noopener">vc.ru, 2025-04-13 ↗</a></span></td><td>11,3 % купили, продано 804 курса (490 → 990 ₽)</td></tr>
+<tr><td>Хаустов: автоворонка в Telegram<br><span class="small"><a href="https://vc.ru/marketing/1019834-razbor-zapuska-na-2-300-000-rublei-kak-delat-millionnye-zapuski-cherez-avtovoronku-v-telegram" target="_blank" rel="noopener">vc.ru, 2024-02-07 ↗</a></span></td><td>1 300 в воронке, 115 купили мини-курс (≈ 8,8 %), в дорогой — около 25 %</td></tr>
+<tr><td>Silantev Studio: бесплатный мини-курс в боте<br><span class="small"><a href="https://silantev-studio.ru/blog/keys-kak-my-za-3-mesyatsa-privlekli-1492-podpischika-v-bota-dlya-mini-kursa-i" target="_blank" rel="noopener">сайт студии, 2025-04-23 ↗</a></span></td><td>1 492 подписчика, 48 клиентов (3,2 %)</td></tr>
+<tr><td>Магазин украшений: вопрос-спор + слово GOLD<br><span class="small"><a href="https://topreels.info/r/chasi_i_ukrasheniya/" target="_blank" rel="noopener">topreels, 22–29.11.2026 ↗</a></span></td><td>3 624 подписчика → 808 214 просмотров; продажи неизвестны</td></tr>
+</tbody></table></div>
+<p class="detail" style="margin-top:10px"><b>Кейса «стилист по украшениям: Reels → бот → мини-курс» с цифрами продаж нет ни в России, ни в мире.</b> Выше — соседние ниши; цифры — самоотчёты сервисов и продавцов, не аудит. Охват — ещё не продажи: мастер украшений о ролике на ~10 млн: «I don’t think I necessarily sold any jewelry from that».</p>
+<details class="more" id="d-price"><summary>Все курсы в таблице цен</summary><div class="tbl-wrap"><table class="ctab"><thead><tr><th>Автор · что</th><th>Цена</th></tr></thead><tbody>
+<tr><td><a href="https://school.felitsyna.ru/mini_course_style" target="_blank" rel="noopener">Фелицына ↗</a> — мини-курс по стилю</td><td>1 495 ₽</td></tr>
+<tr><td><a href="https://platoky.ru/mini-kurs" target="_blank" rel="noopener">«ПлатОки» ↗</a> — мини-курс про платки</td><td>1 990 ₽</td></tr>
+<tr><td><a href="https://lichtstyle.com/accessoires" target="_blank" rel="noopener">Лихт ↗</a> — мастер-класс «Аксессуары»</td><td>12 €</td></tr>
+<tr><td><a href="https://imagesense.teachable.com/" target="_blank" rel="noopener">Image Sense ↗</a> — 23 урока</td><td>$17</td></tr>
+<tr><td><a href="https://socionality-course.ru/oferta" target="_blank" rel="noopener">Socionality, оферта 2024-05-01 ↗</a> — PDF, 160 стр.</td><td>3 500 ₽</td></tr>
+<tr><td><a href="https://annet-jewelry.ru/stilist" target="_blank" rel="noopener">Костенко ↗</a> — «Ювелирный стилист», 14 уроков</td><td>10 990 ₽</td></tr>
+<tr><td><a href="https://dress-to-impress.ru/kurs-vse-pro-aksessuary-new-pc" target="_blank" rel="noopener">Холдина ↗</a> — «Всё про аксессуары», 4 недели</td><td>29 690–51 690 ₽</td></tr>
+<tr><td><a href="https://fisenko.online/kurs" target="_blank" rel="noopener">Фисенко ↗</a> — «Ювелирный стилист» 2.0</td><td>45 000–90 000 ₽</td></tr>
+</tbody></table></div></details>
+</div></section>
+<section class="block" aria-labelledby="h-pay">
+<div class="block-head"><span class="block-no">05</span><h2 id="h-pay"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg></span><span class="ht">Оплата — кнопкой-ссылкой на страницу Нины: счёт в боте за видео-курс Telegram запрещает</span></h2></div>
+<div class="card">
+<p class="what">Четыре способа принять деньги: что говорят закон РФ и правила Telegram</p>
+<div class="tbl-wrap"><table class="ctab"><thead><tr><th>Способ</th><th>Telegram</th><th>Итог</th></tr></thead><tbody>
+<tr><td><b>А.</b> Счёт ЮKassa внутри бота</td><td><span class="t-bad">❌ нарушение п. 6.2</span></td><td>не делаем</td></tr>
+<tr><td><b>Б.</b> Telegram <span class="tip" title="Telegram Stars — внутренняя валюта Telegram для цифровых товаров">Stars</span></td><td><span class="t-good">✅ в правилах</span></td><td>запас; россиянам трудно купить Stars, чек <span class="tip" title="НПД — налог на профессиональный доход, режим самозанятых">НПД</span> неясен</td></tr>
+<tr><td><b>В.</b> Кнопка-ссылка → страница Нины с ЮKassa → бот выдаёт видео</td><td><span class="t-warn">⚠️ серая зона</span></td><td><b>на старт</b></td></tr>
+<tr><td><b>Г.</b> Как В, но курс вне Telegram, бот только греет</td><td><span class="t-good">✅ почти вне правил</span></td><td>если боту придёт уведомление</td></tr>
+</tbody></table></div>
+<blockquote class="quote"><p>Payments for digital goods and services must be carried out exclusively in Telegram Stars</p><footer>Telegram · правила платежей в ботах · <a href="https://core.telegram.org/bots/payments-stars" target="_blank" rel="noopener">страница ↗</a></footer></blockquote>
+<p class="detail" style="margin-top:12px">17.11.2026 Telegram разослал владельцам ботов письмо: за оплату цифрового не в Stars проверки ботов (по правилам — уведомление, затем скрытие или удаление; «без предупреждения» в первоисточнике не нашли) (<a href="https://kod.ru/telegram-stars-oplata-boty" target="_blank" rel="noopener">kod.ru, 2026-11-17 ↗</a>, пересказ; текст письма не видели). Внешняя ссылка в правилах прямо не запрещена; продавец услуг миграции пишет, что «источники расходятся» (<a href="https://vc.ru/services/3275162-telegram-banit-botov-za-oplatu-v-obhod-stars" target="_blank" rel="noopener">vc.ru, 2026-11-24 ↗</a>).</p>
+<p class="detail"><b>Чеки.</b> ЮKassa с 29.12.2025 не делает чеки самозанятым — чек Нина пробивает сама в «Мой налог» в момент оплаты; опоздание — штраф 20 % суммы, при повторе 100 %. Бот напоминает ей суммой и именем.</p>
+<p class="detail"><b>Запас:</b> копия видео вне Telegram, чтобы при уведомлении перенести курс за час. Деньги принимает сама Нина на своём НПД — Юлай и Ева за неё деньги не собирают. Альтернатива для чеков — Продамус (страница сервиса, тариф самозанятых не сверен).</p>
+<details class="more" id="d-pay"><summary>Как это работает и что нужно Нине</summary>
+ <p class="detail"><b>Ход оплаты.</b> 1) Кнопка «Хочу полную версию» — ссылка на страницу оплаты Нины: тарифы, оферта, политика данных, отдельная галочка согласия, ФИО и ИНН, контакты, порядок возврата. 2) ЮKassa присылает уведомление «платёж прошёл». 3) Бот открывает курс прямо в Telegram с запретом пересылки и сохранения. 4) Бот пишет Нине про чек и ведёт журнал оплат.</p>
+ <p class="detail"><b>Что нужно Нине:</b> статус самозанятой; паспорт и ИНН, договор онлайн от одного дня; подключение по API; страница оплаты по требованиям модерации; политика данных и отдельное согласие (152-ФЗ, ст. 9); бот — админ её канала; решения по цене, бонусу и возврату; 1–2 отзыва с разрешением, фото до/после, история в 2–3 строки, 4 шпаргалки.</p>
+ <p class="detail"><b>Комиссия и лимиты:</b> карты, SberPay, T-Pay, ЮMoney — 3,5 % + НДС с комиссии; с карт до 500 000 ₽ в месяц, платить могут только физлица, доход самозанятой — до 2,4 млн ₽ в год; деньги в течение двух рабочих дней. ЮKassa, если оплат меньше ~30 в месяц и Нине нетрудно пробивать чек сразу; иначе — Продамус.</p>
+ <p class="detail">Ссылки: <a href="https://yookassa.ru/samozanyatym/" target="_blank" rel="noopener">ЮKassa для самозанятых ↗</a> · <a href="https://yookassa.ru/developers/payouts/scenario-extensions/self-employed" target="_blank" rel="noopener">история изменений API ЮKassa, 23.12.2025 ↗</a> · <a href="https://yookassa.ru/questions/q21/" target="_blank" rel="noopener">требования к странице оплаты ↗</a> · <a href="https://npd.nalog.ru/faq/" target="_blank" rel="noopener">ФНС, вопросы по НПД ↗</a> · <a href="https://telegram.org/tos/bot-developers" target="_blank" rel="noopener">правила для разработчиков ботов ↗</a> · <a href="https://prodamus.ru/priem-platezhej-dlya-samozanyatyh" target="_blank" rel="noopener">Продамус ↗</a>.</p></details>
+</div></section>
+<section class="block" aria-labelledby="h-spor">
+<div class="block-head"><span class="block-no">06</span><h2 id="h-spor"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-review"/></svg></span><span class="ht">Источники спорят в шести местах — вот как мы выбрали</span></h2></div>
+<div class="card"><ul class="plain">
+<li><b>Внешняя ссылка на оплату.</b> Правила Telegram молчат; vc.ru считает, что покупка, начатая в боте, всё равно под правилами; российские курсы так делали до письма 17.11. Выбор: вариант В со страховкой Г.</li>
+<li><b>Сколько греть.</b> Портерфилд — 30 дней для основного курса, Гераськов — 3 дня для трипвайера, Telecobra — не дольше 10–14. Для мини-курса и холодной аудитории берём 14.</li>
+<li><b>Слово в комментарии.</b> Вендоры: в 4–6 раз лучше ссылки в профиле; Тимочко: комментариев больше, просмотров нет; режет ли Instagram такие ролики — данные расходятся. Выбор: слово только в половине роликов.</li>
+<li><b>«Выбросить» или «оживить».</b> Ролики «выбросить» набирают просмотры, но самый залайканный комментарий под ними — протест. Берём «оживить».</li>
+<li><b>Охват и продажи.</b> У Мустонен 12,5 % комментаторов стали учениками, у мастера с ~10 млн просмотров продаж не было. Охват без бота и цепочки не продаёт.</li>
+<li><b>«Я» или «ты» в хуке.</b> Тимочко: «я» дало 741 подписку против 244; западные шаблоны почти все на «you». Для Нины — «я», у неё личная экспертиза.</li>
+</ul></div></section>
+<section class="block" aria-labelledby="h-do">
+<div class="block-head"><h2 id="h-do"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-todo"/></svg></span><span class="ht">Что делать</span></h2></div>
+<div class="card"><ol class="actions">
+ <li><p class="thesis">Нине — ответить на четыре вопроса, Юлаю — собрать одностраничное задание.</p><p class="detail">Курс про «носить» или «делать»; что в бесплатной части; цена; есть ли самозанятость. Без этого тексты не подставить, а весь план написан под «носить». В задание — кому, результат, что готово, цена, границы работы Юлая.</p></li>
+ <li><p class="thesis">Юлаю — дать ✅ на способ оплаты: кнопка-ссылка на страницу Нины с ЮKassa.</p><p class="detail">Это отход от слов «купить в ЮKassa в боте», потому что счёт в боте нарушает правила Telegram. Риск серой зоны виден; запас — Stars и копия курса вне Telegram.</p></li>
+ <li><p class="thesis">Собрать бота и снять 6 первых Reels со шпаргалками ЦЕПОЧКИ, СЕРЬГИ, ШКАТУЛКА.</p><p class="detail">После ✅ на идею бота: цепочка, подписка на канал, выдача, одна живая оплата. Результат — готовность к запуску и свои цифры вместо чужих.</p></li>
+ <li><p class="thesis">Выбрать даты: запуск 11–24.01.2027, а Reels на охват — с 14.12.</p><p class="detail">Мой выбор А2: в декабре 3 Reels в неделю с «отправь подруге» собирают людей в канал и бота без продажи. А1 до Нового года — только при четырёх «да» к вечеру 12.12. «Брошь» идёт после клиентских дел недели.</p></li>
+</ol></div></section>
+<section class="block" aria-labelledby="h-q">
+<div class="block-head"><h2 id="h-q"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg></span><span class="ht">Вопросы Нине: четыре первых блокируют старт</span></h2></div>
+<div class="card"><ol class="qs">
+<li>Курс — про то, как носить и сочетать украшения, или про то, как их делать? От этого зависят темы Reels и цена.</li>
+<li>Что в бесплатной части, сколько уроков и минут в полной версии? Видео уже сняты?</li>
+<li>Есть ли статус самозанятой? Готова ли пробивать чек на каждую оплату сразу — или удобнее сервис, который делает это сам?</li>
+<li>Цена полной версии и первого потока, бонус, условие возврата.</li>
+</ol><details class="more"><summary>Остальные 10 вопросов</summary><ol class="qs" start="5">
+<li>Сколько Reels можно снять до старта — 6–10 за два съёмочных дня? Кто монтирует?</li>
+<li>Статистика Instagram: возраст и город подписчиц — совпадает ли с 45–65?</li>
+<li>Продаёте ли сами украшения? Если да — делать ли в конце курса подборку.</li>
+<li>Ева и Влада — хотят ли сниматься в рубрике «мама и дочь» (их решение).</li>
+<li>Есть ли отзывы клиенток текстом или голосом, которые можно показать с разрешением; фото до/после с согласием.</li>
+<li>Ваша история в 2–3 строки — почему стилист, почему украшения.</li>
+<li>Ссылки на канал и Instagram; сколько подписчиков в канале; профессиональный ли аккаунт.</li>
+<li>Автоответ в директ: бесплатно до 200 контактов в месяц или около 4 000 ₽ в месяц — готовы платить, или пока только ссылка в профиле?</li>
+<li>Сроки: до Нового года (14–27 декабря) или январь.</li>
+<li>Цена вашего личного разбора — для лестницы после курса.</li>
+</ol></details></div></section>
+<section class="block" aria-labelledby="h-lim">
+<div class="block-head"><h2 id="h-lim"><span class="ic-box warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg></span><span class="ht">Ограничения и что не проверено</span></h2></div>
+<ul class="limits">
+<li>Instagram напрямую не читали: взяты два ролика ниши из открытого рейтинга и YouTube Shorts тех же стилистов. TikTok данных не дал. Профиль Нины и её статистику не видели.</li>
+<li>Покупательницу 45–65 описывают комментарии YouTube — это не аудитория Нины, сверить по её статистике.</li>
+<li>Блокирует ли Telegram за внешнюю ссылку на оплату — решений и кейсов нет; текст письма 17.11.2026 не видели.</li>
+<li>Даёт ли ЮKassa самозанятой уведомления об оплате на деле — проверит только живое подключение.</li>
+<li>Закон о рекламе: слово → шпаргалка без цены — мнение юристов и наш вывод; юристу не показывали. Что будет с рекламой в Telegram после 31.12.2026, неясно.</li>
+<li>Нужно ли Нине уведомлять РКН как оператору данных и как работают возвраты за онлайн-курс — не проверяли.</li>
+<li>Все конверсии (8–11 %, 12,5 %, 4–6 раз) — самоотчёты продавцов и вендоров, базы считают по-разному.</li>
+<li>Покупка Stars россиянами, комиссия 30–35 % и вывод Stars — только вторичные статьи. Время на чек (1–2 мин) и голосовой разбор (~10 мин) — оценки.</li>
+<li>Кейса стилиста по украшениям с цифрами продаж нет. Фактов о самой Нине здесь нет.</li>
+<li>🔎 Цитаты: 10 ключевых утверждений проверены по первоисточникам — все подтверждены (два с оговоркой), 13 цитат сверены механически дословно; одна поправка: даты блокировки в правилах Telegram нет — санкция ступенчатая.</li>
+</ul></section>
+<section class="block" aria-labelledby="h-src" id="src">
+<div class="block-head"><h2 id="h-src"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-source"/></svg></span><span class="ht">Источники и метод</span></h2></div>
+<div class="card"><ul class="sources">
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-time"/></svg><div>Дата сбора: 2026-12-06<small>данные на эту дату; цены и правила могли измениться</small></div></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg><div>Объём: 95 поисков, 47 страниц открыто<small>ниша и покупательница — 48 поисков, Reels и прогрев — 30, цепочка и оплата — 17; ещё 8 страниц не открылись; 8 вкладок YouTube Shorts и комментарии под 8 роликами</small></div></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-review"/></svg><div>Уровень 🟠: три независимых исследователя по трём направлениям (Opus, высокий уровень), общий свод (Opus, максимальный уровень), второй взгляд на выводы — GPT<small>замечания учтены: сроки и проценты — ориентир, оплата — серая зона, юридическое — снижение риска; обязательная подписка на канал оставлена, потому что её просила Нина</small></div></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://core.telegram.org/bots/payments-stars" target="_blank" rel="noopener">Telegram: платежи Stars ↗</a> · <a href="https://telegram.org/tos/bot-developers" target="_blank" rel="noopener">правила для разработчиков ↗</a><small>правила платежей, открыто 2026-12-06</small></div></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://yookassa.ru/samozanyatym/" target="_blank" rel="noopener">ЮKassa для самозанятых ↗</a> · <a href="https://yookassa.ru/questions/q21/" target="_blank" rel="noopener">требования к странице ↗</a> · <a href="https://npd.nalog.ru/faq/" target="_blank" rel="noopener">ФНС: НПД ↗</a><small>условия подключения, чеки, штрафы</small></div></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://kod.ru/telegram-stars-oplata-boty" target="_blank" rel="noopener">kod.ru, 2026-11-17 ↗</a> · <a href="https://vc.ru/services/3275162-telegram-banit-botov-za-oplatu-v-obhod-stars" target="_blank" rel="noopener">vc.ru, 2026-11-24 ↗</a><small>письмо Telegram и серая зона — пересказы</small></div></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://vc.ru/apacheva_law/2070270-reklama-v-instagram-s-1-sentyabrya" target="_blank" rel="noopener">Апачева, vc.ru, 2025-06-29 ↗</a><small>закон о рекламе в Instagram — мнение юриста</small></div></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://habr.com/ru/articles/1109654/" target="_blank" rel="noopener">Тимочко, Хабр, 2026-11-19 ↗</a> · <a href="https://tenchat.ru/media/318648-kakiye-sroki-zapuskov-i-dlitelnost-progreva" target="_blank" rel="noopener">Гераськов, TenChat ↗</a> · <a href="https://jennakutcherblog.com/launchbts/" target="_blank" rel="noopener">Кутчер, 2023-05-10 ↗</a> · <a href="https://www.amyporterfield.com/transcript/409transcript/" target="_blank" rel="noopener">Портерфилд, 2021-11-18 ↗</a><small>хуки, перезаливы, сроки прогрева</small></div></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://smmbot.net/blog/voronka-v-instagram-kejs-kak-sobrat-1500-ucenikov-cerez-reels-193.html" target="_blank" rel="noopener">SMMBOT ↗</a> · <a href="https://vc.ru/marketing/1923926-kak-prodat-onlajn-kursy-bez-sajta-i-crm" target="_blank" rel="noopener">Edumarket ↗</a> · <a href="https://vc.ru/marketing/1019834-razbor-zapuska-na-2-300-000-rublei-kak-delat-millionnye-zapuski-cherez-avtovoronku-v-telegram" target="_blank" rel="noopener">Хаустов ↗</a> · <a href="https://silantev-studio.ru/blog/keys-kak-my-za-3-mesyatsa-privlekli-1492-podpischika-v-bota-dlya-mini-kursa-i" target="_blank" rel="noopener">Silantev ↗</a><small>кейсы цепочек — самоотчёты, не аудит</small></div></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://school.felitsyna.ru/mini_course_style" target="_blank" rel="noopener">Фелицына ↗</a> · <a href="https://platoky.ru/mini-kurs" target="_blank" rel="noopener">«ПлатОки» ↗</a> · <a href="https://lichtstyle.com/accessoires" target="_blank" rel="noopener">Лихт ↗</a> · <a href="https://socionality-course.ru/oferta" target="_blank" rel="noopener">Socionality ↗</a><small>цены мини-курсов; остальные — в свёртке раздела 04</small></div></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><div><a href="https://www.youtube.com/shorts/I9YQ5aceLVs" target="_blank" rel="noopener">Князева ↗</a> · <a href="https://www.youtube.com/shorts/XrHdylXfi2Y" target="_blank" rel="noopener">Бандак ↗</a> · <a href="https://www.youtube.com/watch?v=V0P25ypJTgg" target="_blank" rel="noopener">«Мода за 50» ↗</a> · <a href="https://topreels.info/r/chasi_i_ukrasheniya/" target="_blank" rel="noopener">topreels ↗</a><small>просмотры роликов и комментарии зрительниц; имён авторов комментариев в отчёте нет</small></div></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg><div>Как считали<small>просмотры и цены — как на страницах источников; «в 3–10 раз» — отношение просмотров роликов «старит / дешевит» к «как носить» у двух авторов; 15–30 тыс. ₽ — 200 × 5–10 % × 1 490 ₽, допущение</small></div></li>
+</ul></div></section>
+<p class="foot">Собрано 2026-12-06</p>
+</main>
+<script>
+(function(){
+  function open(h){ if(!h||h.length<2) return; var t=document.getElementById(decodeURIComponent(h.slice(1))); if(!t) return;
+    for(var d=t.closest('details'); d; d=d.parentElement&&d.parentElement.closest('details')) d.open=true; }
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href^="#"]'); if(a) open(a.getAttribute('href')); });
+  window.addEventListener('hashchange',function(){ open(location.hash); }); open(location.hash);
+})();
+</script>
+</body>
+</html>
